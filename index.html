@@ -1,0 +1,206 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CoachTempleAI - Your library of AI prompts, creative tools and tutorials.">
+  <title>CoachTempleAI | AI Creative Library</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #080d18;
+      color: #fff;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 7%;
+      background: #101a2c;
+      border-bottom: 1px solid #26344b;
+    }
+    .logo { font-size: 23px; font-weight: bold; color: #62a8ff; }
+    nav a {
+      color: #dce7f8;
+      text-decoration: none;
+      margin-left: 18px;
+      font-size: 14px;
+    }
+    .hero {
+      text-align: center;
+      padding: 85px 20px 65px;
+      background: linear-gradient(135deg, #10264b, #111326);
+    }
+    .hero h1 { font-size: clamp(34px, 7vw, 58px); margin: 0 0 18px; }
+    .hero h1 span { color: #62a8ff; }
+    .hero p { color: #c2cee0; line-height: 1.7; max-width: 650px; margin: auto; }
+    .search {
+      margin: 28px auto 0;
+      max-width: 520px;
+    }
+    .search input {
+      width: 100%;
+      padding: 16px;
+      border-radius: 10px;
+      border: 1px solid #526887;
+      background: #fff;
+      font-size: 16px;
+    }
+    main { padding: 45px 7%; }
+    h2 { font-size: 28px; }
+    .intro { color: #aebbd0; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      margin-top: 25px;
+    }
+    .card {
+      background: #121e32;
+      border: 1px solid #293d5d;
+      padding: 24px;
+      border-radius: 15px;
+    }
+    .card .emoji { font-size: 35px; }
+    .card h3 { margin-bottom: 10px; }
+    .card p { color: #b4c2d8; line-height: 1.6; }
+    button {
+      background: #2878ed;
+      border: 0;
+      color: white;
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover { background: #4591ff; }
+    .prompt {
+      background: #0b1424;
+      border: 1px solid #293d5d;
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 18px;
+    }
+    .prompt p { color: #c5d2e5; line-height: 1.6; }
+    footer {
+      text-align: center;
+      padding: 30px 15px;
+      background: #101a2c;
+      color: #aebbd0;
+    }
+    @media(max-width:600px) {
+      header { flex-direction: column; gap: 15px; }
+      nav a { margin: 0 7px; }
+      .hero { padding-top: 60px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">CoachTempleAI</div>
+    <nav>
+      <a href="#home">Home</a>
+      <a href="#library">Library</a>
+      <a href="#characters">Characters</a>
+    </nav>
+  </header>
+
+  <section class="hero" id="home">
+    <h1>Welcome to <span>CoachTempleAI</span></h1>
+    <p>Your creative library for AI movie prompts, image prompts,
+       video prompts, characters and AI learning resources.</p>
+    <div class="search">
+      <input id="searchBox" type="search"
+        placeholder="Search AI prompts and resources..."
+        oninput="searchPrompts()">
+    </div>
+  </section>
+
+  <main>
+    <section id="library">
+      <h2>Explore Your AI Library</h2>
+      <p class="intro">Discover resources to bring your creative ideas to life.</p>
+
+      <div class="grid">
+        <div class="card">
+          <div class="emoji">🎬</div>
+          <h3>AI Movie Prompts</h3>
+          <p>Explore prompts for creating cinematic AI movies and stories.</p>
+          <a href="#prompts"><button>Explore prompts</button></a>
+        </div>
+        <div class="card">
+          <div class="emoji">🎨</div>
+          <h3>Image Prompts</h3>
+          <p>Find creative prompts for generating impressive AI images.</p>
+          <a href="#prompts"><button>Explore prompts</button></a>
+        </div>
+        <div class="card">
+          <div class="emoji">🎥</div>
+          <h3>Video Prompts</h3>
+          <p>Discover prompts for AI video creation and animation.</p>
+          <a href="#prompts"><button>Explore prompts</button></a>
+        </div>
+        <div class="card" id="characters">
+          <div class="emoji">👤</div>
+          <h3>Character Vault</h3>
+          <p>Organize character descriptions and reference prompts.</p>
+          <button onclick="alert('Character Vault is coming soon!')">Explore vault</button>
+        </div>
+        <div class="card">
+          <div class="emoji">🛠️</div>
+          <h3>AI Tools Directory</h3>
+          <p>Discover useful AI tools for your creative projects.</p>
+          <button onclick="alert('AI Tools Directory is coming soon!')">Explore tools</button>
+        </div>
+        <div class="card">
+          <div class="emoji">📚</div>
+          <h3>AI Tutorials</h3>
+          <p>Learn how to use AI tools with practical tutorials.</p>
+          <button onclick="alert('Tutorials are coming soon!')">View tutorials</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="prompts" style="margin-top:55px">
+      <h2>Featured AI Prompt</h2>
+      <div class="prompt">
+        <h3>Cinematic Nigerian Movie Scene</h3>
+        <p id="samplePrompt">Create a photorealistic cinematic Nigerian movie
+        scene with realistic characters, natural expressions, detailed
+        environments and professional film lighting. Use a dramatic
+        storytelling composition in 16:9 format.</p>
+        <button onclick="copyPrompt()">Copy prompt</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2026 CoachTempleAI. All rights reserved.</p>
+    <p>Your AI creative journey starts here.</p>
+  </footer>
+
+  <script>
+    function copyPrompt() {
+      const text = document.getElementById("samplePrompt").innerText;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text)
+          .then(() => alert("Prompt copied!"))
+          .catch(() => alert("Please select and copy the prompt."));
+      } else {
+        alert("Please select and copy the prompt.");
+      }
+    }
+
+    function searchPrompts() {
+      const query = document.getElementById("searchBox").value.toLowerCase();
+      document.querySelectorAll(".card").forEach(card => {
+        card.style.display = card.innerText.toLowerCase().includes(query)
+          ? "" : "none";
+      });
+    }
+  </script>
+</body>
+</html>
