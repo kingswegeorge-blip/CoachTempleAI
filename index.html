@@ -57,6 +57,10 @@ legend{font-weight:700;padding:0 6px}
 footer{text-align:center;padding:30px 18px;margin-top:44px;border-top:1px solid var(--line);color:var(--soft)}
 .pic{display:block;max-width:100%;max-height:320px;border-radius:10px;margin:8px 0}
 .pic[hidden]{display:none}
+.thumb{display:block;position:relative;aspect-ratio:16/9;background:#000 center/cover;border-radius:10px;margin-bottom:12px}
+.thumb::after{content:"▶";position:absolute;inset:0;margin:auto;width:64px;height:46px;line-height:46px;text-align:center;background:#d60000;color:#fff;border-radius:12px;font-size:1.3rem}
+#toast{position:fixed;left:16px;right:16px;bottom:16px;text-align:center;background:var(--accent);color:var(--on);font-weight:700;border-radius:8px;padding:10px}
+#toast:empty{display:none}
 </style>
 </head>
 <body>
@@ -83,16 +87,26 @@ footer{text-align:center;padding:30px 18px;margin-top:44px;border-top:1px solid 
   <section id="pinSection"><h2>Pinned tools</h2><div class="grid" id="pinned"></div></section>
 
   <div id="tabs" role="group" aria-label="Workspaces">
-    <button data-tab="videos">Master prompts</button>
+    <button data-tab="videos">YouTube + prompts</button>
+    <button data-tab="prompts">Master prompts</button>
     <button data-tab="characters">Character library</button>
     <button data-tab="tools">AI tools</button>
   </div>
 
-  <section class="tab" data-tab="videos"><h2>Master prompts</h2>
+  <section class="tab" data-tab="videos"><h2>YouTube videos and their master prompts</h2>
     <div class="creator card">
-      <label for="pTitle">Video title</label><input id="pTitle">
-      <label for="pLink">YouTube video link (optional, visitors will see it)</label><input id="pLink" type="url">
-      <label for="pText">Master prompt used in this video</label><textarea id="pText" rows="6"></textarea>
+      <label for="yTitle">Video title</label><input id="yTitle">
+      <label for="yLink">YouTube video link</label><input id="yLink" type="url">
+      <label for="yText">Master prompt used in this video</label><textarea id="yText" rows="6"></textarea>
+      <button class="main" id="addVideo">Save video</button>
+    </div>
+    <div class="grid" id="videoList"></div>
+  </section>
+
+  <section class="tab" data-tab="prompts"><h2>Master prompts</h2>
+    <div class="creator card">
+      <label for="pTitle">Title</label><input id="pTitle">
+      <label for="pText">Master prompt</label><textarea id="pText" rows="6"></textarea>
       <button class="main" id="addPrompt">Save master prompt</button>
     </div>
     <div class="grid" id="promptList"></div>
@@ -122,6 +136,7 @@ footer{text-align:center;padding:30px 18px;margin-top:44px;border-top:1px solid 
   </section>
 </main>
 
+<p id="toast" role="status"></p>
 <footer>CoachTempleAI</footer>
 
 <script type="application/json" id="data">{"theme":"christmas","prompts":[],"characters":[],"tools":[]}</script>
@@ -133,7 +148,7 @@ const data = JSON.parse($("data").textContent);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const isLink = url => /^https?:\/\//.test(url);
 const value = id => $(id).value.trim();
-const say = text => $("status").textContent = text;
+const say = text => { $("status").textContent = text; $("toast").textContent = text; clearTimeout(say.timer); say.timer = setTimeout(() => $("toast").textContent = "", 5000); };
 let unsaved = false;
 
 const THEMES = {temple:"Temple", christmas:"Christmas", newyear:"New Year", ocean:"Ocean", sunset:"Sunset", forest:"Forest"};
@@ -192,24 +207,36 @@ function shareButton(link, icon) {
 function openShared() {
   const match = location.hash.match(/^#(project|video)=(.*)$/);
   if (!match) return;
-  const isProject = match[1] === "project";
-  showTab(isProject ? "characters" : "videos");
   const name = decodeURIComponent(match[2]);
-  const list = $(isProject ? "charList" : "promptList");
+  const tab = match[1] === "project" ? "characters" : data.prompts.some(p => p.title === name && p.link) ? "videos" : "prompts";
+  showTab(tab);
+  const list = $({characters:"charList", videos:"videoList", prompts:"promptList"}[tab]);
   [...list.children].find(c => c.querySelector("h3")?.textContent === name)?.scrollIntoView();
 }
 window.addEventListener("hashchange", openShared);
+
+const youtubeId = url => (String(url).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/|embed\/))([\w-]{11})/) || [])[1];
+function promptCard(p) {
+  const card = el("article", {className:"card"});
+  const id = youtubeId(p.link);
+  if (id) {
+    const thumb = el("a", {className:"thumb", href:p.link, target:"_blank", rel:"noopener", ariaLabel:"Play " + p.title + " on YouTube"});
+    thumb.style.backgroundImage = `url(https://img.youtube.com/vi/${id}/hqdefault.jpg)`;
+    card.append(thumb);
+  } else if (isLink(p.link)) card.append(el("a", {className:"open", href:p.link, target:"_blank", rel:"noopener", textContent:"▶ Watch video"}));
+  card.append(el("h3", {textContent:p.title}), el("pre", {textContent:p.prompt || "No prompt added yet."}),
+    ...(p.prompt ? [copyButton(p.prompt, "Copy master prompt"), " "] : []),
+    shareButton(pageLink("video", p.title), "🔗 Share"), remove(data.prompts, p));
+  return card;
+}
 
 function render() {
   const pins = data.tools.filter(t => t.pinned);
   $("pinSection").hidden = !pins.length;
   $("pinned").replaceChildren(...pins.map(toolCard));
 
-  fill("promptList", data.prompts.map(p => el("article", {className:"card"},
-    el("h3", {textContent:p.title}),
-    ...(isLink(p.link) ? [el("a", {className:"open", href:p.link, target:"_blank", rel:"noopener", textContent:"▶ Watch on YouTube"})] : []),
-    el("pre", {textContent:p.prompt}),
-    copyButton(p.prompt, "Copy master prompt"), " ", shareButton(pageLink("video", p.title), "🔗 Share"), remove(data.prompts, p))), "No master prompts yet.");
+  fill("videoList", data.prompts.filter(p => p.link).map(promptCard), "No videos yet.");
+  fill("promptList", data.prompts.filter(p => !p.link).map(promptCard), "No master prompts yet.");
 
   fill("charList", [...new Set(data.characters.map(c => c.project))].map(project => {
     const group = data.characters.filter(c => c.project === project);
@@ -236,12 +263,18 @@ function added(fields, message) {
   changed();
   say(message + " Download the updated site to publish it.");
 }
-$("addPrompt").onclick = () => {
-  const title = value("pTitle"), prompt = value("pText"), link = value("pLink");
-  if (link && !isLink(link)) return say("The YouTube link must start with https://");
-  if (!title || !prompt) return say("Enter a title and a master prompt.");
+$("addVideo").onclick = () => {
+  const title = value("yTitle"), link = value("yLink"), prompt = value("yText");
+  if (!title || !prompt) return say("Enter a video title and its master prompt.");
+  if (!youtubeId(link)) return say("Paste a full YouTube video link starting with https://");
   data.prompts.unshift({title, link, prompt});
-  added(["pTitle","pLink","pText"], "Master prompt saved.");
+  added(["yTitle","yLink","yText"], "Video saved.");
+};
+$("addPrompt").onclick = () => {
+  const title = value("pTitle"), prompt = value("pText");
+  if (!title || !prompt) return say("Enter a title and a master prompt.");
+  data.prompts.unshift({title, prompt});
+  added(["pTitle","pText"], "Master prompt saved.");
 };
 // Character projects: up to 10 characters, each with a name and a prompt
 let editingProject = null;
@@ -333,41 +366,4 @@ $("old").onchange = async () => {
   if (!file) return;
   try {
     const old = JSON.parse((await file.text()).match(DATA_TAG)[2]);
-    data.prompts = old.prompts || (old.videos || []).filter(v => v.prompt || v.master).map(v => ({title:v.title, link:v.link || v.youtube, prompt:v.prompt || v.master}));
-    data.characters = old.characters || [];
-    data.tools = old.tools || [];
-    changed();
-    say("Your content is in. Download the updated site to publish it.");
-  } catch { say("No saved content found in that file."); }
-};
-
-$("download").onclick = () => {
-  const json = JSON.stringify(data).replace(/</g, "\\u003c");
-  const page = PAGE.replace(DATA_TAG, (m, a, b, c) => a + json + c);
-  const a = el("a", {href:URL.createObjectURL(new Blob([page], {type:"text/html"})), download:"index.html"});
-  document.body.append(a);
-  a.click();
-  a.remove();
-  unsaved = false;
-  say("Downloaded. Upload index.html to GitHub to publish.");
-};
-
-function showTab(name) {
-  for (const s of document.querySelectorAll(".tab")) s.hidden = s.dataset.tab !== name;
-  for (const b of $("tabs").children) b.setAttribute("aria-pressed", b.dataset.tab === name);
-}
-for (const b of $("tabs").children) b.onclick = () => showTab(b.dataset.tab);
-function setEditing(on) {
-  document.body.classList.toggle("editing", on);
-  $("editBtn").textContent = on ? "Close my workspace" : "✎ Add my content";
-}
-$("editBtn").onclick = () => setEditing(!document.body.classList.contains("editing"));
-window.onbeforeunload = e => { if (unsaved) e.preventDefault(); };
-setTheme(data.theme);
-setEditing(location.hash === "#add");
-showTab("videos");
-render();
-openShared();
-</script>
-</body>
-</html>
+    data.prompts = old.prompts || (old.videos || []).filter(v => v.pro
