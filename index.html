@@ -356,4 +356,66 @@ $("saveProject").onclick = () => {
   }
   if (!group.length) return warn("Add at least one character.");
   data.characters = data.characters.filter(c => c.project !== editingProject).concat(group);
-  
+  $("projectForm").hidden = true;
+  changed();
+  say("Project saved. Download the updated site to publish it.");
+};
+
+$("addTool").onclick = () => {
+  const name = value("tName"), link = value("tLink");
+  if (!name || !isLink(link)) return say("Enter a tool name and a link starting with https://");
+  data.tools.push({name, link, pinned:false});
+  added(["tName","tLink"], "Tool saved.");
+};
+
+// Copies your content from an older version of the site.
+$("old").onchange = async () => {
+  const file = $("old").files[0];
+  if (!file) return;
+  try {
+    const old = JSON.parse((await file.text()).match(DATA_TAG)[2]);
+    data.prompts = old.prompts || (old.videos || []).filter(v => v.prompt || v.master).map(v => ({title:v.title, link:v.link || v.youtube, prompt:v.prompt || v.master}));
+    data.characters = old.characters || [];
+    data.tools = old.tools || [];
+    changed();
+    say("Your content is in. Download the updated site to publish it.");
+  } catch { say("No saved content found in that file."); }
+};
+
+$("download").onclick = () => {
+  const json = JSON.stringify(data).replace(/</g, "\\u003c");
+  const page = PAGE.replace(DATA_TAG, (m, a, b, c) => a + json + c);
+  const a = el("a", {href:URL.createObjectURL(new Blob([page], {type:"text/html"})), download:"index.html"});
+  document.body.append(a);
+  a.click();
+  a.remove();
+  unsaved = false;
+  say("Downloaded. Upload index.html to GitHub to publish.");
+};
+
+function showTab(name) {
+  for (const s of document.querySelectorAll(".tab")) s.hidden = s.dataset.tab !== name;
+  for (const b of $("tabs").children) b.setAttribute("aria-pressed", b.dataset.tab === name);
+}
+for (const b of $("tabs").children) b.onclick = () => {
+  showTab(b.dataset.tab);
+  $("tabs").scrollIntoView({behavior:"smooth"});
+};
+function setEditing(on) {
+  document.body.classList.toggle("editing", on);
+  $("editBtn").textContent = on ? "Close my workspace" : "✎ Add my content";
+}
+$("editBtn").onclick = () => {
+  setEditing(!document.body.classList.contains("editing"));
+  if (document.body.classList.contains("editing")) $("tabs").scrollIntoView({behavior:"smooth"});
+};
+window.onbeforeunload = e => { if (unsaved) e.preventDefault(); };
+setTheme(data.theme);
+setEditing(location.hash === "#add");
+showTab("videos");
+render();
+$("broken")?.remove();
+openShared();
+</script>
+</body>
+</html>
