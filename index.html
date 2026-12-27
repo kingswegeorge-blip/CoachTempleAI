@@ -66,6 +66,8 @@ footer{text-align:center;padding:30px 18px;margin-top:44px;border-top:1px solid 
 </style>
 </head>
 <body>
+<p id="broken" style="background:#fff3cd;color:#4a3500;padding:14px;text-align:center">The buttons are not working yet. If this message stays, the index.html on GitHub is incomplete or changed. Upload the file again instead of copying and pasting it.</p>
+<script>window.onerror = (m, f, line) => { const p = document.getElementById("broken"); if (p) p.textContent = "Page error on line " + line + ": " + m; };</script>
 <header>
   <div class="wrap">
     <div class="brand">CoachTempleAI</div>
@@ -354,16 +356,4 @@ $("saveProject").onclick = () => {
   }
   if (!group.length) return warn("Add at least one character.");
   data.characters = data.characters.filter(c => c.project !== editingProject).concat(group);
-  $("projectForm").hidden = true;
-  changed();
-  say("Project saved. Download the updated site to publish it.");
-};
-
-$("addTool").onclick = () => {
-  const name = value("tName"), link = value("tLink");
-  if (!name || !isLink(link)) return say("Enter a tool name and a link starting with https://");
-  data.tools.push({name, link, pinned:false});
-  added(["tName","tLink"], "Tool saved.");
-};
-
-// Copies your content from 
+  
