@@ -1,60 +1,213 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101714">
-<meta name="description" content="CoachTempleAI — AI prompts, video tutorials, creative tools and resources.">
-<title>CoachTempleAI — Create More With AI</title>
+<title>CoachTempleAI | AI prompt library</title>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0d1210;--panel:#151d19;--panel2:#1b2620;--line:#2a3931;--text:#f4f7f4;--muted:#aab8af;--green:#4bd18b;--green2:#1e9b61;--danger:#ff7777;--radius:18px;--shadow:0 14px 40px #0005}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#183326 0,transparent 36%),var(--bg);color:var(--text);font:15px/1.55 Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}.wrap{width:min(1160px,calc(100% - 32px));margin:auto}.topbar{position:sticky;top:0;z-index:20;background:#0d1210eF;border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}.nav{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font-weight:850;font-size:19px;letter-spacing:-.5px}.brand-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#69e7a3,#16814e);display:grid;place-items:center;color:#082113;font-weight:950}.navlinks{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.navlinks a,.navlinks button{color:var(--muted);text-decoration:none;background:transparent;border:0;padding:9px 12px;border-radius:10px;font-weight:650}.navlinks a:hover,.navlinks button:hover,.navlinks a.active{background:var(--panel2);color:var(--text)}.hero{padding:66px 0 48px}.eyebrow{color:var(--green);font-weight:800;text-transform:uppercase;letter-spacing:1.8px;font-size:12px}.hero h1{font-size:clamp(38px,7vw,68px);line-height:1.02;letter-spacing:-2.8px;max-width:780px;margin:15px 0}.hero h1 span{color:var(--green)}.hero p{color:var(--muted);font-size:17px;max-width:650px}.actions{display:flex;gap:11px;flex-wrap:wrap;margin-top:25px}.btn{border:1px solid var(--line);border-radius:12px;padding:11px 16px;background:var(--panel2);color:var(--text);font-weight:750}.btn.primary{background:var(--green);color:#062012;border-color:var(--green)}.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}.btn.small{padding:7px 11px;font-size:13px;border-radius:9px}.btn.danger{color:#ffb0b0;border-color:#673737;background:#321d1d}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:36px;max-width:650px}.stat{background:#151d19c9;border:1px solid var(--line);border-radius:14px;padding:15px}.stat strong{display:block;font-size:24px}.stat span{color:var(--muted);font-size:12px}.section{padding:32px 0 60px;scroll-margin-top:90px}.section-head{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:20px}.section-head h2{font-size:clamp(25px,4vw,34px);margin:5px 0;letter-spacing:-1px}.section-head p{color:var(--muted);margin:0}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 20px}.field{background:#0e1511;border:1px solid var(--line);border-radius:11px;color:var(--text);padding:11px 12px;width:100%;outline:none}.field:focus{border-color:var(--green)}.search{max-width:360px}.select{max-width:210px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.card{background:linear-gradient(160deg,#19231e,#121915);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);min-width:0}.card-body{padding:17px}.card h3{margin:0 0 8px;font-size:18px;line-height:1.25}.muted{color:var(--muted)}.tag{display:inline-flex;padding:4px 9px;border-radius:99px;background:#173d2a;color:#8deab5;font-size:11px;font-weight:800;margin-bottom:10px}.prompt-text{white-space:pre-wrap;overflow-wrap:anywhere;background:#0b100d;border:1px solid #25352b;border-radius:12px;padding:13px;color:#dce8df;font-size:13px;max-height:220px;overflow:auto;margin:13px 0}.card-actions{display:flex;gap:8px;flex-wrap:wrap}.video-thumb{aspect-ratio:16/9;background:#080c0a;position:relative;display:block}.video-thumb img{width:100%;height:100%;object-fit:cover;display:block}.play{position:absolute;inset:0;display:grid;place-items:center;background:#0002}.play span{width:56px;height:56px;border-radius:50%;background:#e62117;display:grid;place-items:center;font-size:22px;color:white;box-shadow:0 5px 25px #0008}.video-embed{width:100%;aspect-ratio:16/9;border:0;display:block;background:#000}.empty{grid-column:1/-1;text-align:center;border:1px dashed #405047;border-radius:16px;padding:35px;color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin:18px 0 28px}.panel h3{margin:0 0 5px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.form-group{display:flex;flex-direction:column;gap:6px}.form-group.full{grid-column:1/-1}.form-group label{font-size:13px;color:#c8d5cc;font-weight:700}.hint{font-size:12px;color:var(--muted)}.form-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}.admin-toggle{font-size:12px;color:var(--muted);border:0;background:transparent;padding:8px}.hidden{display:none!important}.youtube-preview{display:flex;gap:12px;align-items:center;background:#0e1511;border:1px solid var(--line);padding:10px;border-radius:12px}.youtube-preview img{width:130px;aspect-ratio:16/9;object-fit:cover;border-radius:8px}.youtube-preview span{font-size:12px;color:var(--muted)}.notice{color:var(--muted);font-size:12px;margin-top:12px}.footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--muted);font-size:13px}.footer-inner{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#e7fff0;color:#092416;padding:11px 16px;border-radius:12px;font-weight:800;box-shadow:var(--shadow);transition:.2s;z-index:50}.toast.show{opacity:1;transform:translate(-50%,0)}.manage-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.smallcaps{font-size:11px;color:var(--green);text-transform:uppercase;letter-spacing:1.2px;font-weight:800}
-
-/* CoachTempleAI refreshed layout */
-:root{--bg:#090f0c;--panel:#111b15;--panel2:#18271e;--line:#2b4033;--green:#68e6a0;--green2:#269b61;--radius:20px;--shadow:0 18px 48px #0007}
-body{background:radial-gradient(ellipse at 10% 0%,#173d2a 0,transparent 32%),radial-gradient(ellipse at 95% 30%,#10291d 0,transparent 28%),var(--bg)}
-.topbar{background:#090f0cf2;border-bottom-color:#294333}.brand{font-size:20px}.brand-mark{width:42px;height:42px;border-radius:14px;box-shadow:0 5px 18px #2fbd7650}.navlinks a,.navlinks button{padding:10px 13px}.hero{padding-top:78px;padding-bottom:58px}.hero h1{max-width:850px}.hero p{line-height:1.8}.hero .actions .btn{padding:13px 18px}.stat{background:linear-gradient(145deg,#17251c,#101812);padding:18px}.section{padding-top:42px;padding-bottom:66px}.section-head h2{font-size:clamp(28px,4vw,38px)}.card{background:linear-gradient(155deg,#17251c,#0f1712);border-color:#2a4032;transition:transform .18s,border-color .18s}.card:hover{transform:translateY(-3px);border-color:#5ac98a}.card-body{padding:20px}.panel{background:linear-gradient(145deg,#142119,#0e1711);border-color:#314b39;box-shadow:var(--shadow);padding:24px}.field{background:#0a120d;border-color:#304638;padding:13px 14px}.field::placeholder{color:#77887c}.btn{transition:filter .18s,transform .18s}.btn.primary{background:linear-gradient(135deg,#78efae,#35bd79);border-color:#65df9c;color:#082314}.tag{background:#173d2a;color:#9af0bd}.video-thumb img{transition:transform .25s}.video-thumb:hover img{transform:scale(1.025)}.empty{background:#111b15;border-color:#3b5845}.footer{background:#080e0a}
-@media(max-width:580px){.hero{padding-top:48px}.hero h1{letter-spacing:-1.8px}.panel{padding:17px}.section{padding-top:30px;padding-bottom:48px}}
-
-@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.nav{align-items:flex-start;padding:13px 0;flex-direction:column}.navlinks{width:100%;overflow-x:auto;flex-wrap:nowrap}.navlinks a{white-space:nowrap}.hero{padding-top:45px}}
-@media(max-width:580px){.wrap{width:min(100% - 24px,1160px)}.grid{grid-template-columns:1fr}.stats{gap:8px}.stat{padding:11px}.stat strong{font-size:20px}.form-grid{grid-template-columns:1fr}.form-group.full{grid-column:auto}.section{padding:24px 0 45px}.panel{padding:15px}.section-head{align-items:flex-start;flex-direction:column}.youtube-preview img{width:105px}}
+:root{--bg:#eef0f7;--card:#fff;--ink:#1d1b45;--soft:#55547a;--line:#cfd1e4;--gold:#f2a900;--hero:#24206b;--code:#f5f5fb;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#121029;--card:#1d1a3d;--ink:#f1effc;--soft:#b5b2d6;--line:#3b376b;--gold:#ffbd2e;--hero:#2b2678;--code:#141231;color-scheme:dark}}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{font-family:Figtree,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+h1,h2,h3,.brand{font-family:Marcellus,Georgia,serif;font-weight:400}
+.wrap{max-width:980px;margin:auto;padding:0 18px}
+header{background:var(--hero);color:#fff;text-align:center;padding-top:18px}
+.brand{font-size:1.3rem}
+h1{font-size:clamp(2rem,7vw,3.6rem);line-height:1.15;margin:30px auto 20px;max-width:16ch}
+.sub{display:inline-block;background:#d60000;color:#fff;font-weight:700;text-decoration:none;padding:13px 26px;border-radius:8px}
+nav{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;margin-top:20px}
+nav a{color:#fff;font-weight:600}
+.steps{height:36px;margin-top:30px;background:var(--bg);clip-path:polygon(0 100%,0 66%,20% 66%,20% 33%,38% 33%,38% 0,62% 0,62% 33%,80% 33%,80% 66%,100% 66%,100% 100%)}
+section{padding-top:36px}
+h2{font-size:1.8rem;margin-bottom:14px}
+h3{font-size:1.3rem;margin-bottom:8px;overflow-wrap:anywhere}
+input,textarea,button{font:inherit;color:inherit}
+input,textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:11px}
+label{display:block;font-weight:600;margin:12px 0 4px}
+button{cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 16px;font-weight:600}
+.gold{background:var(--gold);border-color:var(--gold);color:#1d1b45}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;padding:16px;min-width:0}
+.video{border-radius:150px 150px 12px 12px;padding:0}
+.door{height:200px;background:var(--hero) center/cover}
+.video .body{padding:16px}
+a.link{color:var(--ink);font-weight:600;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--code);border-radius:8px;padding:12px;margin:8px 0;max-height:220px;overflow:auto;font:.9rem/1.5 Figtree,system-ui,sans-serif}
+.label{font-weight:700;margin-top:12px}
+.none{color:var(--soft)}
+.remove{margin:10px 0 0 8px;display:none}
+.editing .remove{display:inline-block}
+#editor{display:none;padding-top:26px}
+.editing #editor{display:block}
+#editor .card{margin-bottom:18px}
+#editor .card button{margin-top:14px}
+#status{font-weight:700;margin:10px 0}
+footer{text-align:center;padding:30px 18px;margin-top:44px;border-top:1px solid var(--line);color:var(--soft)}
+footer button{display:block;margin:16px auto 0}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="wrap nav">
-<a class="brand" href="#home"><span class="brand-mark">CT</span><span>CoachTempleAI</span></a>
-<nav class="navlinks" aria-label="Main navigation"><a href="#home" class="active">Home</a><a href="#prompts">Prompt Library</a><a href="#videos">YouTube Videos</a><a href="#links">AI Tools & Links</a><a href="#about">About</a><button type="button" id="manageNav">Manage Content</button></nav>
-</div></header>
-<main>
-<section class="hero wrap" id="home"><div class="eyebrow">Learn • Create • Build with AI</div><h1>Turn your ideas into <span>AI creations.</span></h1><p>Explore practical AI prompts and video tutorials from CoachTempleAI. Watch a tutorial, copy its prompt, and start creating.</p><div class="actions"><a class="btn primary" href="#prompts">Explore Prompts</a><a class="btn" href="#videos">Watch Tutorials</a><a class="btn" href="https://youtube.com/@coachtempleai?si=JWL53uIisHTwM-yQ" target="_blank" rel="noopener">Subscribe on YouTube ↗</a></div><div class="stats"><div class="stat"><strong id="promptCount">0</strong><span>Prompts available</span></div><div class="stat"><strong id="videoCount">0</strong><span>Video tutorials</span></div><div class="stat"><strong>24/7</strong><span>Learn at your pace</span></div></div></section>
-<section class="section wrap" id="prompts"><div class="section-head"><div><div class="smallcaps">Copy-ready resources</div><h2>AI Prompt Library</h2><p>Standalone prompts you can publish independently of any YouTube video.</p></div></div>
-<div class="toolbar"><input id="promptSearch" class="field search" type="search" placeholder="Search prompts by title or keyword..."><select id="promptCategoryFilter" class="field select"><option value="all">All categories</option><option>AI Images</option><option>AI Videos</option><option>Story Writing</option><option>Animation</option><option>Marketing</option><option>Other</option></select></div>
-<div id="promptGrid" class="grid"><div class="empty">No prompts have been added yet.</div></div></section>
-<section class="section wrap" id="videos"><div class="section-head"><div><div class="smallcaps">Watch and create</div><h2>YouTube Video Library</h2><p>Each video can have its own title, thumbnail, and related AI prompt.</p></div></div>
-<div class="toolbar"><input id="videoSearch" class="field search" type="search" placeholder="Search video tutorials..."></div><div id="videoGrid" class="grid"><div class="empty">No videos have been added yet.</div></div></section>
-<section class="section wrap" id="links"><div class="section-head"><div><div class="smallcaps">Useful destinations</div><h2>AI Tools & Useful Links</h2><p>Links to AI tools, websites, resources and projects you recommend.</p></div></div><div class="toolbar"><input id="linkSearch" class="field search" type="search" placeholder="Search useful links..."></div><div id="linkGrid" class="grid"><div class="empty">No links have been added yet.</div></div></section>
-<section class="section wrap" id="about"><div class="panel"><div class="smallcaps">About CoachTempleAI</div><h2 style="margin:6px 0 8px">Create more with AI.</h2><p class="muted">CoachTempleAI shares AI prompts, tutorials, and practical creative resources to help you make images, videos, stories, and digital content.</p><a class="btn primary" href="https://youtube.com/@coachtempleai?si=JWL53uIisHTwM-yQ" target="_blank" rel="noopener">Visit YouTube Channel ↗</a></div></section>
-<section class="section wrap hidden" id="manager"><div class="section-head"><div><div class="smallcaps">Content workspace</div><h2>Manage your content</h2><p>Add standalone prompts, publish YouTube videos with prompts, and collect useful links.</p></div><button class="btn small" id="closeManager" type="button">Close</button></div>
-<div class="panel"><div class="manage-bar"><div><h3>1. Add a standalone prompt</h3><div class="hint">This prompt appears in the Prompt Library, separately from your videos.</div></div></div>
-<form id="promptForm"><input type="hidden" id="promptEditId"><div class="form-grid" style="margin-top:15px"><div class="form-group"><label for="promptTitle">Prompt title *</label><input class="field" id="promptTitle" required placeholder="e.g. Cinematic Nigerian village scene"></div><div class="form-group"><label for="promptCategory">Category</label><select class="field" id="promptCategory"><option>AI Images</option><option>AI Videos</option><option>Story Writing</option><option>Animation</option><option>Marketing</option><option>Other</option></select></div><div class="form-group full"><label for="promptDescription">Short description (optional)</label><input class="field" id="promptDescription" placeholder="What does this prompt help people create?"></div><div class="form-group full"><label for="promptContent">Write or paste your prompt *</label><textarea class="field" id="promptContent" rows="7" required placeholder="Paste the complete AI prompt here..."></textarea></div><div class="form-group full"><label for="promptLink">Related link (optional)</label><input class="field" id="promptLink" type="url" placeholder="https://... — tool, project or reference link"><div class="hint">Visitors will get an Open Link button on this prompt.</div></div></div><div class="form-actions"><button class="btn primary" type="submit" id="savePromptBtn">Publish Prompt</button><button class="btn" type="reset" id="resetPrompt">Clear Form</button></div></form></div>
-<div class="panel"><div><h3>2. Add a YouTube video and its prompt</h3><div class="hint">Paste the YouTube URL. The thumbnail is detected automatically. Add the prompt used in that specific video below.</div></div>
-<form id="videoForm"><input type="hidden" id="videoEditId"><div class="form-grid" style="margin-top:15px"><div class="form-group full"><label for="videoUrl">YouTube video URL *</label><input class="field" id="videoUrl" type="url" required placeholder="https://www.youtube.com/watch?v=..."><div class="hint">Standard YouTube links, youtu.be links, and Shorts links are supported.</div></div><div class="form-group full hidden" id="thumbPreviewWrap"><div class="youtube-preview"><img id="thumbPreview" alt="YouTube thumbnail preview"><div><strong>Thumbnail preview</strong><br><span>We will display this image on the video card.</span></div></div></div><div class="form-group full"><label for="videoTitle">Video title *</label><input class="field" id="videoTitle" required placeholder="Enter the title viewers will see"></div><div class="form-group"><label for="videoCategory">Category</label><select class="field" id="videoCategory"><option>AI Videos</option><option>AI Images</option><option>Animation</option><option>Story Writing</option><option>Tutorial</option><option>Other</option></select></div><div class="form-group"><label for="videoDescription">Video description (optional)</label><input class="field" id="videoDescription" placeholder="A short explanation of the tutorial"></div><div class="form-group full"><label for="videoPrompt">Prompt used in this video *</label><textarea class="field" id="videoPrompt" rows="7" required placeholder="Paste the exact prompt used in this YouTube video..."></textarea></div><div class="form-group full"><label for="videoHowTo">How to use this prompt (optional)</label><textarea class="field" id="videoHowTo" rows="3" placeholder="Explain which AI tool to open and what viewers should do with the prompt..."></textarea></div><div class="form-group full"><label for="videoResourceLink">Related tool or resource link (optional)</label><input class="field" id="videoResourceLink" type="url" placeholder="https://..."><div class="hint">A link viewers can open alongside the video prompt.</div></div></div><div class="form-actions"><button class="btn primary" type="submit" id="saveVideoBtn">Publish Video</button><button class="btn" type="reset" id="resetVideo">Clear Form</button></div></form></div>
-<div class="panel"><div><h3>3. Add a useful link or AI tool</h3><div class="hint">Add a website, AI tool, resource or project link. It will appear in AI Tools & Useful Links.</div></div><form id="linkForm"><input type="hidden" id="linkEditId"><div class="form-grid" style="margin-top:15px"><div class="form-group"><label for="linkTitle">Link title *</label><input class="field" id="linkTitle" required placeholder="e.g. Google Flow"></div><div class="form-group"><label for="linkCategory">Category</label><select class="field" id="linkCategory"><option>AI Tools</option><option>Websites</option><option>Projects</option><option>Learning Resources</option><option>Other</option></select></div><div class="form-group full"><label for="linkUrl">Website URL *</label><input class="field" id="linkUrl" type="url" required placeholder="https://..."></div><div class="form-group full"><label for="linkDescription">Short description (optional)</label><textarea class="field" id="linkDescription" rows="2" placeholder="What is this link for?"></textarea></div></div><div class="form-actions"><button class="btn primary" type="submit" id="saveLinkBtn">Publish Link</button><button class="btn" type="reset" id="resetLink">Clear Form</button></div></form></div>
-<div class="panel"><div class="manage-bar"><div><h3>4. Back up your content</h3><div class="hint">Download a backup before changing browsers or devices. You can import it again later.</div></div><div class="form-actions" style="margin:0"><button class="btn small" id="exportBtn" type="button">Export Backup</button><label class="btn small" for="importFile">Import Backup</label><input class="hidden" id="importFile" type="file" accept="application/json"></div></div><p class="notice">Content entered here is saved in this browser on this device. This single-file HTML does not publish your changes to other people's devices automatically. Shared online publishing requires a connected database or content service.</p></div>
-</section>
+<header>
+  <div class="wrap">
+    <div class="brand">CoachTempleAI</div>
+    <h1>My videos, characters and AI tools</h1>
+    <a class="sub" href="https://www.youtube.com/@coachtempleai?sub_confirmation=1" target="_blank" rel="noopener">▶ Subscribe on YouTube</a>
+    <nav><a href="#videos">Videos</a><a href="#characters">Characters</a><a href="#tools">AI tools</a></nav>
+  </div>
+  <div class="steps"></div>
+</header>
+
+<main class="wrap">
+  <div id="editor">
+    <div class="card">
+      <h3>Add a video</h3>
+      <label for="vTitle">Title</label><input id="vTitle">
+      <label for="vLink">YouTube video link</label><input id="vLink" type="url">
+      <label for="vPrompt">Master prompt</label><textarea id="vPrompt" rows="6"></textarea>
+      <button class="gold" id="addVideo">Add video</button>
+    </div>
+    <div class="card">
+      <h3>Add a character</h3>
+      <label for="cProject">Project name</label><input id="cProject">
+      <label for="cName">Character name</label><input id="cName">
+      <label for="cPrompt">Character prompt</label><textarea id="cPrompt" rows="4"></textarea>
+      <button class="gold" id="addChar">Add character</button>
+    </div>
+    <div class="card">
+      <h3>Add an AI tool</h3>
+      <label for="tName">Tool name</label><input id="tName">
+      <label for="tLink">Tool link</label><input id="tLink" type="url">
+      <button class="gold" id="addTool">Add tool</button>
+    </div>
+    <p id="status" role="status"></p>
+    <button class="gold" id="download">Download updated site</button>
+  </div>
+
+  <section id="videos"><h2>Videos and master prompts</h2><div class="grid" id="videoList"></div></section>
+  <section id="characters"><h2>Character library</h2><div class="grid" id="charList"></div></section>
+  <section id="tools"><h2>AI tools</h2><div class="grid" id="toolList"></div></section>
 </main>
-<footer class="footer"><div class="wrap footer-inner"><span>© <span id="year"></span> CoachTempleAI. All rights reserved.</span><span>Learn • Create • Build with AI</span></div></footer>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<footer>
+  CoachTempleAI
+  <button id="edit">Add content</button>
+</footer>
+
+<script type="application/json" id="data">{"videos":[],"characters":[],"tools":[]}</script>
 <script>
-(()=>{
-'use strict';
-const STORE='coachtempleai_content_v1';
-let data={prompts:[],videos:[],links:[]};
-const $=id=>document.getElementById(id);
-const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-function toast(message){const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2300)}
-function save(){try{localStorage.setItem(STORE,JSON.stringify(data));renderCounts()}catch(e){toast('Could not save. Your browser storage may be full.')}}
-function load(){try{const parsed=JSON.parse(localStorage.getItem(STORE)||'{}');data={prompts:Array.isArray(parsed.prompts)?parsed.prompts:[],videos:Array.isArray(parsed.videos)?parsed.videos:[],links:Array.isArray(parsed.links)?parsed.links:[]}}catch(e){data={prompts:[],videos:[],links:[]}}}
-function renderCounts(){$('promptCount').textContent=data.prompts.length;$('videoCount').textContent=data.videos.length}
-function promptCard(p){return `<article cla
+const PAGE = "<!DOCTYPE html>\n" + document.documentElement.outerHTML; // saved before anything is drawn
+const $ = id => document.getElementById(id);
+const data = JSON.parse($("data").textContent);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const isLink = url => /^https?:\/\//.test(url);
+const value = id => $(id).value.trim();
+const say = text => $("status").textContent = text;
+let unsaved = false;
+
+function promptBlock(label, text) {
+  const box = el("div", {}, el("p", {className:"label", textContent:label}));
+  if (!text) { box.append(el("p", {className:"none", textContent:"No prompt added yet."})); return box; }
+  const button = el("button", {className:"gold", textContent:"Copy " + label.toLowerCase()});
+  button.onclick = async () => {
+    try { await navigator.clipboard.writeText(text); button.textContent = "Copied"; }
+    catch { button.textContent = "Select the text to copy it"; }
+    setTimeout(() => button.textContent = "Copy " + label.toLowerCase(), 2000);
+  };
+  box.append(el("pre", {textContent:text}), button);
+  return box;
+}
+
+function removeButton(list, item) {
+  const b = el("button", {className:"remove", textContent:"Remove"});
+  b.onclick = () => {
+    if (!confirm("Remove this?")) return;
+    list.splice(list.indexOf(item), 1);
+    unsaved = true;
+    render();
+  };
+  return b;
+}
+
+const linkOrNone = url => isLink(url)
+  ? el("a", {className:"link", href:url, target:"_blank", rel:"noopener", textContent:url})
+  : el("p", {className:"none", textContent:"No link added yet."});
+
+function fill(id, items, emptyText) {
+  $(id).replaceChildren(...(items.length ? items : [el("p", {className:"none", textContent:emptyText})]));
+}
+
+function render() {
+  fill("videoList", data.videos.map(v => {
+    const door = el("div", {className:"door"});
+    const yt = (v.link.match(/(?:youtu\.be\/|v=|shorts\/|live\/)([\w-]{11})/) || [])[1];
+    if (yt) door.style.backgroundImage = `url(https://img.youtube.com/vi/${yt}/hqdefault.jpg)`;
+    return el("article", {className:"card video"}, door, el("div", {className:"body"},
+      el("h3", {textContent:v.title}), linkOrNone(v.link), promptBlock("Master prompt", v.prompt), removeButton(data.videos, v)));
+  }), "No videos yet.");
+
+  const projects = [...new Set(data.characters.map(c => c.project))];
+  fill("charList", projects.map(p => {
+    const group = data.characters.filter(c => c.project === p);
+    return el("div", {className:"card"}, el("h3", {textContent:p}),
+      el("p", {className:"none", textContent:group.length + " of 10 characters"}),
+      ...group.map(c => el("details", {}, el("summary", {textContent:c.name}),
+        promptBlock("Character prompt", c.prompt), removeButton(data.characters, c))));
+  }), "No characters yet.");
+
+  fill("toolList", data.tools.map(t => el("div", {className:"card"},
+    el("h3", {textContent:t.name}), linkOrNone(t.link), removeButton(data.tools, t))), "No AI tools yet.");
+}
+
+function add(list, item, fields, message) {
+  list.push(item);
+  fields.forEach(id => $(id).value = "");
+  unsaved = true;
+  render();
+  say(message + " Download the updated site to publish it.");
+}
+
+$("addVideo").onclick = () => {
+  const title = value("vTitle"), link = value("vLink"), prompt = value("vPrompt");
+  if (!title || !isLink(link)) return say("Enter a title and a YouTube link starting with https://");
+  add(data.videos, {title, link, prompt}, ["vTitle","vLink","vPrompt"], "Video added.");
+};
+$("addChar").onclick = () => {
+  let project = value("cProject");
+  const name = value("cName"), prompt = value("cPrompt");
+  if (!project || !name) return say("Enter a project name and a character name.");
+  const group = data.characters.filter(c => c.project.toLowerCase() === project.toLowerCase());
+  if (group.length >= 10) return say("This project already has 10 characters.");
+  if (group[0]) project = group[0].project;
+  add(data.characters, {project, name, prompt}, ["cName","cPrompt"], "Character added.");
+};
+$("addTool").onclick = () => {
+  const name = value("tName"), link = value("tLink");
+  if (!name || !isLink(link)) return say("Enter a tool name and a link starting with https://");
+  add(data.tools, {name, link}, ["tName","tLink"], "Tool added.");
+};
+
+$("download").onclick = () => {
+  const json = JSON.stringify(data).replace(/</g, "\\u003c");
+  const page = PAGE.replace(/(<script type="application\/json" id="data">)[\s\S]*?(<\/script>)/, (m, a, b) => a + json + b);
+  const a = el("a", {href:URL.createObjectURL(new Blob([page], {type:"text/html"})), download:"index.html"});
+  document.body.append(a);
+  a.click();
+  a.remove();
+  unsaved = false;
+  say("Downloaded. Upload index.html to GitHub to publish.");
+};
+
+$("edit").onclick = () => {
+  const on = document.body.classList.toggle("editing");
+  $("edit").textContent = on ? "Close editor" : "Add content";
+  if (on) $("editor").scrollIntoView();
+};
+window.onbeforeunload = e => { if (unsaved) e.preventDefault(); };
+render();
+</script>
+</body>
+</html>
