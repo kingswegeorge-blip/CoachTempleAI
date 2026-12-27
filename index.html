@@ -1,167 +1,106 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#101827">
-<title>CoachTempleAI — AI Prompt Library</title>
-<style>
-:root{--bg:#0b1220;--panel:#121d30;--panel2:#18263c;--text:#f4f7fb;--muted:#a8b4c7;--line:#293951;--accent:#7c5cff;--accent2:#20c7a5;--danger:#ff6b78}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101a2b,#080d17 65%);color:var(--text);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;min-height:100vh}
-header{padding:22px max(18px,calc((100% - 1100px)/2));border-bottom:1px solid var(--line);background:#0b1220eF;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
-.brand{font-size:22px;font-weight:850;letter-spacing:.2px}.brand span{color:#a996ff}.tagline{color:var(--muted);font-size:13px}
-main{max-width:1100px;margin:auto;padding:28px 18px 70px}.hero{padding:32px 24px;border:1px solid var(--line);border-radius:22px;background:radial-gradient(circle at 90% 0%,#493d8755,transparent 35%),var(--panel);margin-bottom:24px}
-h1{font-size:clamp(30px,6vw,48px);line-height:1.1;margin:0 0 12px}.hero p{color:var(--muted);max-width:650px;margin:0}
-.toolbar{display:grid;grid-template-columns:1fr 220px;gap:12px;margin:18px 0}
-input,textarea,select{width:100%;background:#0b1423;border:1px solid var(--line);border-radius:11px;padding:13px;color:var(--text);font:inherit;outline:none}
-input:focus,textarea:focus,select:focus{border-color:var(--accent)}textarea{min-height:150px;resize:vertical}
-button{border:0;border-radius:11px;padding:11px 16px;background:var(--accent);color:white;font-weight:750;font:inherit;cursor:pointer}
-button.secondary{background:#26364f}button.danger{background:#a83243}button:disabled{opacity:.55;cursor:wait}
-.status{color:var(--muted);font-size:14px;margin:12px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:15px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px;min-width:0}
-.pill{display:inline-block;width:max-content;max-width:100%;padding:4px 10px;border-radius:99px;background:#30285a;color:#c9bdff;font-size:12px;font-weight:700}
-.card h3{margin:0;font-size:19px;line-height:1.25}.card p{margin:0;color:var(--muted);font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
-.prompt{background:#0a1321;border:1px solid var(--line);border-radius:10px;padding:12px;color:#dce5f2;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}.actions button{font-size:13px;padding:9px 12px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;margin:18px 0}
-.panel h2{margin:0 0 12px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.full{grid-column:1/-1}
-.hidden{display:none!important}.topactions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
-footer{text-align:center;color:var(--muted);font-size:13px;padding:26px}
-@media(max-width:620px){.toolbar,.formgrid{grid-template-columns:1fr}.hero{padding:25px 18px}header{padding:16px 18px}}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#101512" />
+  <meta name="description" content="CoachTempleAI — a practical library of AI prompts, characters, videos, media and tools." />
+  <title>CoachTempleAI — Create More With AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{--bg:#0c100e;--surface:#121916;--surface2:#18211c;--line:#26332b;--text:#f4f7f4;--muted:#a1ada5;--green:#57d68d;--green2:#28a968;--shadow:0 18px 60px rgba(0,0,0,.28);--radius:18px;--max:1160px}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;line-height:1.55}button,input,textarea,select{font:inherit}button,a{-webkit-tap-highlight-color:transparent}a{color:inherit;text-decoration:none}.wrap{width:min(var(--max),calc(100% - 40px));margin:auto}.topbar{position:sticky;top:0;z-index:20;background:rgba(12,16,14,.9);backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,255,255,.06)}.nav{height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;align-items:center;gap:11px;font-family:Manrope,sans-serif;font-size:18px;font-weight:800;letter-spacing:-.5px}.brand-mark{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,#73e6a5,#238b58);color:#07120b;font-weight:900;font-size:17px;box-shadow:0 7px 22px rgba(60,190,115,.2)}.brand span em{font-style:normal;color:var(--green)}.nav-links{display:flex;align-items:center;gap:23px;color:#c5cec8;font-size:13px}.nav-links a:hover{color:var(--green)}.nav-cta,.btn{border:0;border-radius:12px;padding:11px 16px;background:var(--green);color:#07120b;font-weight:700;cursor:pointer;transition:.2s}.nav-cta:hover,.btn:hover{background:#79e6a7;transform:translateY(-1px)}.menu-btn{display:none;background:none;border:1px solid var(--line);color:white;border-radius:10px;padding:8px 11px;font-size:18px}
+    .hero{padding:78px 0 58px;position:relative;overflow:hidden}.hero:before{content:"";position:absolute;width:520px;height:520px;right:-180px;top:-220px;background:radial-gradient(circle,rgba(64,190,117,.15),transparent 68%);pointer-events:none}.hero-grid{display:grid;grid-template-columns:1.2fr .8fr;align-items:center;gap:48px;position:relative}.eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--green);font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase}.eyebrow:before{content:"";width:22px;height:1px;background:var(--green)}h1,h2,h3{font-family:Manrope,sans-serif;line-height:1.15;letter-spacing:-1px}h1{font-size:clamp(38px,6vw,66px);margin:18px 0 18px;max-width:700px}h1 span{color:var(--green)}.hero-copy{font-size:16px;color:var(--muted);max-width:570px;line-height:1.8}.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}.btn-secondary{border:1px solid var(--line);border-radius:12px;padding:11px 16px;color:var(--text);background:transparent;font-weight:700}.btn-secondary:hover{border-color:var(--green);color:var(--green)}.hero-art{min-height:330px;position:relative;border:1px solid var(--line);border-radius:26px;background:linear-gradient(145deg,#1a2920,#101713 62%);padding:26px;box-shadow:var(--shadow);overflow:hidden}.hero-art:before,.hero-art:after{content:"";position:absolute;border:1px solid rgba(87,214,141,.18);border-radius:50%;width:290px;height:290px;right:-70px;top:-90px}.hero-art:after{width:190px;height:190px;right:-20px;top:-40px}.art-label{font-size:11px;color:var(--green);font-weight:700;letter-spacing:1.8px}.art-title{font:800 30px Manrope,sans-serif;max-width:280px;margin:28px 0 24px;position:relative;z-index:1}.art-row{display:flex;gap:10px;position:relative;z-index:1}.art-chip{padding:10px 12px;border:1px solid #34483a;background:rgba(8,15,10,.55);border-radius:11px;font-size:11px;color:#d8e2db}.art-chip strong{display:block;font-size:15px;color:var(--green);margin-bottom:2px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:35px;max-width:540px}.stat{border-left:2px solid var(--green);padding-left:13px}.stat b{display:block;font:800 20px Manrope}.stat small{color:var(--muted);font-size:11px}
+    .section{padding:48px 0 22px}.section-head{display:flex;justify-content:space-between;align-items:end;gap:18px;margin-bottom:22px}.section-head h2{font-size:clamp(24px,4vw,34px);margin:9px 0 0}.section-head p{color:var(--muted);font-size:13px;margin:8px 0 0}.section-kicker{font-size:11px;font-weight:700;color:var(--green);letter-spacing:1.6px;text-transform:uppercase}.search-wrap{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:0 14px;max-width:340px;width:100%}.search-wrap svg{flex-shrink:0;color:var(--muted)}.search-wrap input{background:transparent;border:0;outline:0;color:white;width:100%;padding:13px 0;font-size:13px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}.tab{border:1px solid var(--line);background:transparent;color:#b7c2ba;border-radius:999px;padding:8px 13px;font-size:12px;cursor:pointer}.tab.active,.tab:hover{border-color:rgba(87,214,141,.55);background:rgba(87,214,141,.1);color:var(--green)}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;min-width:0;transition:.2s}.card:hover{transform:translateY(-3px);border-color:#3d5948}.card-body{padding:17px}.card-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.tag{font-size:10px;color:var(--green);background:rgba(87,214,141,.1);border:1px solid rgba(87,214,141,.18);padding:5px 8px;border-radius:999px}.card h3{font-size:17px;margin:0 0 8px;letter-spacing:-.3px}.card p{font-size:12px;color:var(--muted);margin:0;line-height:1.7}.card-actions{display:flex;gap:8px;margin-top:15px;flex-wrap:wrap}.small-btn{border:1px solid var(--line);border-radius:9px;padding:8px 11px;background:#1a241e;color:#e7eee9;font-size:11px;font-weight:700;cursor:pointer}.small-btn.primary{background:var(--green);color:#07120b;border-color:var(--green)}.small-btn:hover{border-color:var(--green)}.media-thumb{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#202b24}.char-thumb{aspect-ratio:4/3}.video-frame{width:100%;aspect-ratio:16/9;border:0;display:block;background:#060807}.tool-icon{width:42px;height:42px;border:1px solid #35463a;border-radius:13px;background:#1c2a21;display:grid;place-items:center;color:var(--green);font-weight:800;font-size:18px;margin-bottom:14px}.empty{grid-column:1/-1;border:1px dashed #34443a;border-radius:16px;padding:28px;text-align:center;color:var(--muted);font-size:13px;background:rgba(18,25,22,.5)}.empty strong{display:block;color:#e5eee8;margin-bottom:5px;font-size:14px}.notice{margin:20px 0;border:1px solid #634b25;background:rgba(158,111,33,.1);color:#e7c98e;border-radius:12px;padding:12px 14px;font-size:12px;display:none}
+    .footer{margin-top:65px;border-top:1px solid var(--line);padding:28px 0 40px;color:var(--muted);font-size:12px}.footer-row{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}.footer strong{color:var(--text)}
+    .admin-screen{display:none;min-height:100vh;padding:30px 0 60px}.admin-screen.show{display:block}.admin-shell{max-width:900px;margin:auto}.admin-head{display:flex;justify-content:space-between;gap:20px;align-items:center;margin-bottom:22px}.admin-head h1{font-size:30px;margin:8px 0}.admin-box{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;margin:15px 0}.admin-box h2{font-size:20px;margin:0 0 8px}.admin-box p{font-size:12px;color:var(--muted);margin:0 0 18px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:11px;color:#c6d0c9;font-weight:700}.field input,.field textarea,.field select{width:100%;background:#0c120e;border:1px solid var(--line);border-radius:10px;color:white;padding:11px 12px;outline:none;font-size:13px}.field textarea{min-height:110px;resize:vertical}.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--green)}.admin-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}.admin-list{display:grid;gap:8px}.admin-item{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#0d1410;border:1px solid var(--line);padding:10px 12px;border-radius:10px;font-size:12px}.admin-item small{color:var(--muted)}.danger{border:1px solid #743d3d;background:#2a1515;color:#ffb2b2;border-radius:9px;padding:7px 10px;font-size:11px;cursor:pointer}.login-box{max-width:430px;margin:12vh auto;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:var(--shadow)}.login-box h1{font-size:28px;margin:10px 0}.login-box p{color:var(--muted);font-size:13px}.login-box .field{margin:13px 0}.status{font-size:12px;color:var(--green);margin-top:10px;min-height:18px}.back-home{color:var(--muted);font-size:12px}.hidden{display:none!important}
+    @media(max-width:850px){.nav-links{gap:13px}.hero-grid{grid-template-columns:1fr .8fr;gap:25px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:650px){.wrap{width:min(100% - 28px,var(--max))}.nav{height:66px}.menu-btn{display:block}.nav-links{display:none;position:absolute;left:14px;right:14px;top:65px;padding:14px;background:#121a15;border:1px solid var(--line);border-radius:14px;flex-direction:column;align-items:stretch;gap:0}.nav-links.open{display:flex}.nav-links a{padding:11px 8px;border-bottom:1px solid rgba(255,255,255,.05)}.nav-links a:last-child{border:0}.nav-cta{display:none}.hero{padding:52px 0 35px}.hero-grid{grid-template-columns:1fr}.hero-art{min-height:250px}.art-title{margin:20px 0}.stats{margin-top:25px}.section{padding-top:38px}.section-head{align-items:stretch;flex-direction:column}.search-wrap{max-width:none}.grid{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.admin-box{padding:16px}.admin-head{align-items:flex-start;flex-direction:column}}
+  </style>
 </head>
 <body>
-<header><div class="brand">CoachTemple<span>AI</span></div><div class="tagline">Your library of powerful AI prompts and creative resources</div></header>
-<main>
-<section class="hero">
-<h1>Create more with AI.</h1>
-<p>Discover ready-to-use prompts for AI images, videos, stories, animations and more. Search the library, copy a prompt, and bring your ideas to life.</p>
-<div class="topactions"><button id="adminOpen" class="secondary">Admin Login</button></div>
-</section>
-<section id="loginPanel" class="panel hidden">
-<h2>Admin Login</h2>
-<p class="status">Sign in with the email and password you created in Supabase Authentication.</p>
-<div class="formgrid">
-<div><label for="loginEmail">Email address</label><input id="loginEmail" type="email" autocomplete="username" placeholder="you@example.com"></div>
-<div><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Your password"></div>
-</div>
-<div class="topactions"><button id="loginBtn">Sign in</button><button id="closeLogin" class="secondary">Cancel</button></div>
-<div id="loginStatus" class="status" role="status"></div>
-</section>
-<section id="adminPanel" class="panel hidden">
-<h2>Admin dashboard</h2>
-<p class="status">Add prompts here. Tick Publish to make a prompt visible in the public library.</p>
-<form id="promptForm" class="formgrid">
-<input id="promptId" type="hidden">
-<div><label for="title">Prompt title</label><input id="title" required maxlength="140" placeholder="e.g. Cinematic Nigerian village scene"></div>
-<div><label for="category">Category</label><input id="category" required maxlength="70" placeholder="e.g. AI Video"></div>
-<div class="full"><label for="description">Short description (optional)</label><input id="description" maxlength="300" placeholder="What this prompt helps create"></div>
-<div class="full"><label for="promptText">Full prompt</label><textarea id="promptText" required placeholder="Paste the complete prompt here..."></textarea></div>
-<div class="full"><label><input id="published" type="checkbox" checked style="width:auto;margin-right:8px">Publish this prompt so visitors can see it</label></div>
-<div class="full topactions"><button id="savePrompt" type="submit">Save prompt</button><button id="resetForm" type="button" class="secondary">Clear form</button><button id="logoutBtn" type="button" class="danger">Sign out</button></div>
-</form>
-<div id="adminStatus" class="status" role="status"></div>
-</section>
-<div class="toolbar">
-<input id="search" type="search" placeholder="Search prompts..." aria-label="Search prompts">
-<select id="categoryFilter" aria-label="Filter by category"><option value="">All categories</option></select>
-</div>
-<div id="pageStatus" class="status" role="status">Loading prompts…</div>
-<section id="promptGrid" class="grid" aria-live="polite"></section>
-</main>
-<footer>© <span id="year"></span> CoachTempleAI. Create boldly with AI.</footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-const SUPABASE_URL = "https://vysqtqocyjqrirejwpeo.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_wYLDHUo22Y_x--esU3E7Og_x7RoSKrB";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-let prompts = [];
-const $ = id => document.getElementById(id);
-$("year").textContent = new Date().getFullYear();
+  <div id="publicApp">
+    <header class="topbar">
+      <div class="wrap nav">
+        <a class="brand" href="#home" aria-label="CoachTempleAI home"><span class="brand-mark">C</span><span>CoachTemple<em>AI</em></span></a>
+        <button class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
+        <nav class="nav-links" id="navLinks">
+          <a href="#prompts">Prompts</a><a href="#characters">Characters</a><a href="#media">Media</a><a href="#videos">YouTube</a><a href="#tools">AI Tools</a>
+        </nav>
+        <a class="nav-cta" href="#prompts">Explore Library ↗</a>
+      </div>
+    </header>
 
-function status(el, msg, isError=false){ el.textContent=msg; el.style.color=isError?"#ff9aa4":"#a8b4c7"; }
-function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function refreshCategories(){
- const select=$("categoryFilter"), current=select.value;
- const cats=[...new Set(prompts.map(p=>p.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
- select.innerHTML='<option value="">All categories</option>'+cats.map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
- select.value=cats.includes(current)?current:"";
-}
-function render(){
- const term=$("search").value.trim().toLowerCase(), cat=$("categoryFilter").value;
- const shown=prompts.filter(p=>(!cat||p.category===cat)&&(!term||[p.title,p.category,p.description,p.prompt].some(v=>String(v||"").toLowerCase().includes(term))));
- $("promptGrid").innerHTML=shown.map(p=>`
- <article class="card">
- <span class="pill">${escapeHtml(p.category)}</span>
- <h3>${escapeHtml(p.title)}</h3>
- ${p.description?`<p>${escapeHtml(p.description)}</p>`:""}
- <div class="prompt">${escapeHtml(p.prompt)}</div>
- <div class="actions"><button type="button" data-copy="${escapeHtml(p.id)}">Copy prompt</button>
- ${$("adminPanel").classList.contains("hidden")?"":`<button type="button" class="secondary" data-edit="${escapeHtml(p.id)}">Edit</button><button type="button" class="danger" data-delete="${escapeHtml(p.id)}">Delete</button>`}
- </div></article>`).join("");
- if(!shown.length) $("promptGrid").innerHTML='<div class="panel">No prompts found. Try another search or category.</div>';
-}
-async function loadPrompts(){
- status($("pageStatus"),"Loading prompts…");
- const {data,error}=await db.from("prompts").select("*").eq("is_published",true).order("created_at",{ascending:false});
- if(error){status($("pageStatus"),"Could not load prompts: "+error.message,true);return;}
- prompts=data||[];
- const {data:userData}=await db.auth.getUser();
- if(userData?.user){
-   const {data:all,error:allErr}=await db.from("prompts").select("*").order("created_at",{ascending:false});
-   if(!allErr) prompts=all||prompts;
- }
- refreshCategories();render();
- status($("pageStatus"),prompts.length?`${prompts.length} prompt${prompts.length===1?"":"s"} available.`:"No published prompts yet. The library is ready for your first prompt.");
-}
-$("search").addEventListener("input",render);
-$("categoryFilter").addEventListener("change",render);
-$("adminOpen").addEventListener("click",async()=>{
- const {data}=await db.auth.getSession();
- if(data.session){$("adminPanel").classList.remove("hidden");$("loginPanel").classList.add("hidden");await loadPrompts();}
- else {$("loginPanel").classList.toggle("hidden");}
-});
-$("closeLogin").addEventListener("click",()=>$("loginPanel").classList.add("hidden"));
-$("loginBtn").addEventListener("click",async()=>{
- const email=$("loginEmail").value.trim(),password=$("loginPassword").value;
- status($("loginStatus"),"Signing in…");
- const {data,error}=await db.auth.signInWithPassword({email,password});
- if(error){status($("loginStatus"),error.message,true);return;}
- if(data.user?.app_metadata?.role!=="admin"){
-   await db.auth.signOut();
-   status($("loginStatus"),"This account is signed in, but it does not have the admin role. Check the App Metadata role in Supabase, then sign in again.",true);return;
- }
- $("loginPanel").classList.add("hidden");$("adminPanel").classList.remove("hidden");
- status($("adminStatus"),"Signed in. You can now manage prompts.");
- await loadPrompts();
-});
-$("logoutBtn").addEventListener("click",async()=>{
- await db.auth.signOut();$("adminPanel").classList.add("hidden");$("promptForm").reset();$("promptId").value="";
- await loadPrompts();status($("pageStatus"),"You have signed out.");
-});
-$("promptForm").addEventListener("submit",async e=>{
- e.preventDefault();
- const id=$("promptId").value;
- const payload={title:$("title").value.trim(),category:$("category").value.trim(),description:$("description").value.trim(),prompt:$("promptText").value.trim(),is_published:$("published").checked,updated_at:new Date().toISOString()};
- const btn=$("savePrompt");btn.disabled=true;status($("adminStatus"),"Saving prompt…");
- let result=id?await db.from("prompts").update(payload).eq("id",id):await db.from("prompts").insert(payload);
- btn.disabled=false;
- if(result.error){status($("adminStatus"),"Could not save: "+result.error.message,true);return;}
- $("promptForm").reset();$("promptId").value="";$("published").checked=true;
- status($("adminStatus"),"Prompt saved successfully.");await loadPrompts();
-});
-$("resetForm").addEventListener("click",()=>{$("promptForm").reset();$("promptId").value="";$("published").checked=true;});
-$("promptGrid").addEventListener("click",async e=>{
- const copyId=e.target.dataset.copy,editId=e.target.dataset.edit,deleteId=e.target.dataset.delete;
- if(copyId){const p=prompts.find(x=>x.id===copyId);if(!p)return;try{await navigator.clipboard.writeText(p.prompt);e.target.textContent="Copied!";setTimeout(()=>e.target.textContent="Copy prompt",1300);}catch{status($("pageStatus"),"Copy not available in this browser. Select and copy the prompt text manually.",true);}}
- if(editId){const p=prompts.find(x=>x.id===editId);if(!p)return;$("promptId").value=p.id;$("title").value=p.title;$("category").value=p.category;$("description").value=p.description||"";$("promptText").value=p.prompt;$("published").checked=!!p.is_published;window.scrollTo({top:$("adminPanel").offsetTop-80,behavior:"smooth"});}
- if(deleteId){const p=prompts.find(x=>x.id===deleteId);if(!p||!confirm(`Delete "${p.title}"? This cannot be undone.`))return;const {error}=await db.from("prompts").delete().eq("id",deleteId);if(error){status($("adminStatus"),"Could not delete: "+error.message,true);return;}status($("adminStatus"),"Prompt deleted.");await loadPrompts();}
-});
-db.auth.onAuthStateChange(async(event,session)=>{
- if(event==="SIGNED_OUT"){$("adminPanel").classList.add("hidden");}
- if(session){const {data}=await db.auth.getUser();if(data.user?.app_metadata?.role==="admin"){$("adminPanel").classList.remove("hidden");}}
-});
-loadPrompts();
-</script>
-</body>
-</html>
+    <main id="home">
+      <section class="hero">
+        <div class="wrap hero-grid">
+          <div>
+            <div class="eyebrow">Your AI creative resource hub</div>
+            <h1>Create smarter.<br /><span>Make more with AI.</span></h1>
+            <p class="hero-copy">Explore useful AI prompts, character references, practical video lessons, creative resources and carefully selected AI tools — all in one place.</p>
+            <div class="hero-actions"><a class="btn" href="#prompts">Explore the library&nbsp; ↗</a><a class="btn-secondary" href="#videos">Watch tutorials</a></div>
+            <div class="stats"><div class="stat"><b id="promptCount">—</b><small>AI prompts</small></div><div class="stat"><b id="characterCount">—</b><small>Characters</small></div><div class="stat"><b id="toolCount">—</b><small>AI tools</small></div></div>
+          </div>
+          <div class="hero-art"><div class="art-label">COACHTEMPLEAI / CREATOR HUB</div><div class="art-title">Your next great idea starts here.</div><div class="art-row"><div class="art-chip"><strong>01</strong>Prompt library</div><div class="art-chip"><strong>02</strong>Character studio</div><div class="art-chip"><strong>03</strong>AI toolkit</div></div></div>
+        </div>
+      </section>
+
+      <section class="section" id="prompts"><div class="wrap">
+        <div class="section-head"><div><div class="section-kicker">Start creating</div><h2>AI Prompt Library</h2><p>Copy useful prompts and adapt them to your next project.</p></div><label class="search-wrap" aria-label="Search library"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="searchInput" type="search" placeholder="Search prompts, characters, tools..." /></label></div>
+        <div class="tabs" id="promptTabs"><button class="tab active" data-category="all">All prompts</button><button class="tab" data-category="image">Image</button><button class="tab" data-category="video">Video</button><button class="tab" data-category="story">Story</button><button class="tab" data-category="animation">Animation</button></div>
+        <div class="grid" id="promptGrid"><div class="empty"><strong>Loading prompts...</strong>Your prompt library will appear here.</div></div>
+      </div></section>
+
+      <section class="section" id="characters"><div class="wrap"><div class="section-head"><div><div class="section-kicker">Keep your look consistent</div><h2>AI Character Library</h2><p>Character references, descriptions and reusable character prompts.</p></div></div><div class="grid" id="characterGrid"><div class="empty"><strong>Loading characters...</strong>Character references will appear here.</div></div></div></section>
+
+      <section class="section" id="media"><div class="wrap"><div class="section-head"><div><div class="section-kicker">Creative resources</div><h2>AI Media Library</h2><p>Browse shared images, video clips and other creative materials.</p></div></div><div class="grid" id="mediaGrid"><div class="empty"><strong>Loading media...</strong>Uploaded resources will appear here.</div></div></div></section>
+
+      <section class="section" id="videos"><div class="wrap"><div class="section-head"><div><div class="section-kicker">Learn and improve</div><h2>Watch on YouTube</h2><p>Useful tutorials and videos you may have missed.</p></div></div><div class="grid" id="videoGrid"><div class="empty"><strong>Loading videos...</strong>Added YouTube videos will appear here.</div></div></div></section>
+
+      <section class="section" id="tools"><div class="wrap"><div class="section-head"><div><div class="section-kicker">Tools worth exploring</div><h2>AI Tools</h2><p>Open helpful AI websites directly from the library.</p></div></div><div class="grid" id="toolGrid"><div class="empty"><strong>Loading AI tools...</strong>Recommended tools will appear here.</div></div></div></section>
+      <div class="wrap"><div class="notice" id="connectionNotice"></div></div>
+    </main>
+    <footer class="footer"><div class="wrap footer-row"><div><strong>CoachTempleAI</strong><br />Create more with the power of AI.</div><div>© <span id="year"></span> CoachTempleAI. All rights reserved.</div></div></footer>
+  </div>
+
+  <!-- The admin area is not linked from the public homepage. Open your site with ?admin=1 to access it. -->
+  <section class="admin-screen" id="adminScreen">
+    <div class="wrap admin-shell">
+      <div class="admin-head"><div><div class="eyebrow">Private workspace</div><h1>CoachTempleAI Dashboard</h1><a class="back-home" href="./">← Back to public website</a></div><button class="btn-secondary hidden" id="logoutBtn">Sign out</button></div>
+      <div class="login-box" id="loginBox">
+        <div class="brand"><span class="brand-mark">C</span><span>CoachTemple<em style="color:var(--green)">AI</em></span></div>
+        <h1>Private admin access</h1><p>Sign in with the admin account for your existing Supabase project. This sign-in is not displayed on the public homepage.</p>
+        <form id="loginForm"><div class="field"><label for="adminEmail">ADMIN EMAIL</label><input id="adminEmail" type="email" autocomplete="username" required placeholder="Your admin email" /></div><div class="field"><label for="adminPassword">PASSWORD</label><input id="adminPassword" type="password" autocomplete="current-password" required placeholder="Your password" /></div><button class="btn" type="submit" style="width:100%">Sign in securely</button><div class="status" id="loginStatus" role="status"></div></form>
+      </div>
+      <div id="dashboardContent" class="hidden">
+        <div class="admin-box"><h2>Add a resource</h2><p>Choose what you want to publish. Images and videos can be uploaded to your Supabase Storage bucket, or you can paste a YouTube/tool link.</p>
+          <form id="resourceForm"><div class="form-grid">
+            <div class="field"><label for="resourceType">RESOURCE TYPE</label><select id="resourceType"><option value="prompts">AI Prompt</option><option value="characters">AI Character</option><option value="media">Media upload</option><option value="videos">YouTube video link</option><option value="tools">AI tool link</option></select></div>
+            <div class="field"><label for="resourceCategory">CATEGORY</label><input id="resourceCategory" placeholder="e.g. Video, Image, Animation" /></div>
+            <div class="field full"><label for="resourceTitle">TITLE / NAME</label><input id="resourceTitle" required placeholder="Give this resource a clear title" /></div>
+            <div class="field full"><label for="resourceDescription">SHORT DESCRIPTION</label><textarea id="resourceDescription" placeholder="Explain what this resource is for"></textarea></div>
+            <div class="field full" id="contentField"><label for="resourceContent">PROMPT / CHARACTER DESCRIPTION</label><textarea id="resourceContent" placeholder="Paste the full prompt or character details"></textarea></div>
+            <div class="field full hidden" id="urlField"><label for="resourceUrl">YOUTUBE OR WEBSITE LINK</label><input id="resourceUrl" type="url" placeholder="https://..." /></div>
+            <div class="field full" id="fileField"><label for="resourceFile">UPLOAD IMAGE / VIDEO (OPTIONAL)</label><input id="resourceFile" type="file" accept="image/*,video/*" /></div>
+          </div><div class="admin-actions"><button class="btn" type="submit" id="publishBtn">Publish resource</button><button class="btn-secondary" type="reset">Clear form</button></div><div class="status" id="publishStatus" role="status"></div></form>
+        </div>
+        <div class="admin-box"><h2>Published resources</h2><p>Remove resources that you no longer want visitors to see.</p><div class="admin-list" id="adminResourceList"><div class="empty">Loading your resources...</div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    /* ================================================================
+       COACHTEMPLEAI SETUP
+       Replace these two values with your Supabase project's Project URL
+       and anon/public key. Never put a service_role key in this file.
+       ================================================================ */
+    const SUPABASE_URL = "PASTE_YOUR_SUPABASE_PROJECT_URL_HERE";
+    const SUPABASE_ANON_KEY = "PASTE_YOUR_SUPABASE_ANON_PUBLIC_KEY_HERE";
+    const STORAGE_BUCKET = "coachtemple-media";
+    const TABLES = { prompts: "prompts", characters: "characters", media: "media", videos: "videos", tools: "tools" };
+
+    const isConfigured = SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.length > 20 && !SUPABASE_URL.includes("PASTE_") && !SUPABA
