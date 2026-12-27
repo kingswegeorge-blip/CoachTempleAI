@@ -55,6 +55,8 @@ legend{font-weight:700;padding:0 6px}
 .tab[hidden]{display:none}
 #status{font-weight:700;margin:12px 0}
 footer{text-align:center;padding:30px 18px;margin-top:44px;border-top:1px solid var(--line);color:var(--soft)}
+.pic{display:block;max-width:100%;max-height:320px;border-radius:10px;margin:8px 0}
+.pic[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -219,6 +221,8 @@ function render() {
         if (confirm("Delete this whole project?")) { data.characters = data.characters.filter(c => c.project !== project); $("projectForm").hidden = true; changed(); }
       }),
       ...group.map(c => el("details", {}, el("summary", {textContent:c.name}),
+        ...(c.image ? [el("img", {className:"pic", src:c.image, alt:c.name})] : []),
+        ...(isLink(c.video) ? [el("a", {className:"open", href:c.video, target:"_blank", rel:"noopener", textContent:"▶ Watch " + c.name})] : []),
         el("pre", {textContent:c.prompt || "No prompt added yet."}),
         ...(c.prompt ? [copyButton(c.prompt, "Copy character prompt")] : []))));
   }), "No characters yet.");
@@ -241,10 +245,43 @@ $("addPrompt").onclick = () => {
 };
 // Character projects: up to 10 characters, each with a name and a prompt
 let editingProject = null;
+const pics = []; // one picture for each of the 10 slots
+function setPic(i, src) {
+  pics[i] = src;
+  $("v" + i).hidden = $("x" + i).hidden = !src;
+  if (src) $("v" + i).src = src; else $("v" + i).removeAttribute("src");
+  $("f" + i).value = "";
+}
+// Shrinks a photo so your site stays fast to load
+async function shrink(file) {
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.src = url;
+  await img.decode();
+  URL.revokeObjectURL(url);
+  const scale = Math.min(1, 800 / Math.max(img.width, img.height));
+  const canvas = el("canvas", {width:Math.round(img.width * scale), height:Math.round(img.height * scale)});
+  const paint = canvas.getContext("2d");
+  paint.fillStyle = "#fff";
+  paint.fillRect(0, 0, canvas.width, canvas.height);
+  paint.drawImage(img, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL("image/jpeg", 0.8);
+}
 for (let i = 1; i <= 10; i++) {
   $("slots").append(el("fieldset", {}, el("legend", {textContent:"Character " + i}),
     el("label", {htmlFor:"n" + i, textContent:"Name"}), el("input", {id:"n" + i}),
-    el("label", {htmlFor:"q" + i, textContent:"Prompt"}), el("textarea", {id:"q" + i, rows:3})));
+    el("label", {htmlFor:"q" + i, textContent:"Prompt"}), el("textarea", {id:"q" + i, rows:3}),
+    el("label", {htmlFor:"f" + i, textContent:"Picture"}), el("input", {id:"f" + i, type:"file", accept:"image/*"}),
+    el("img", {id:"v" + i, className:"pic", alt:"Preview of character " + i, hidden:true}),
+    el("button", {id:"x" + i, textContent:"Remove picture", hidden:true}),
+    el("label", {htmlFor:"m" + i, textContent:"Video link (optional)"}), el("input", {id:"m" + i, type:"url"})));
+  $("f" + i).onchange = async () => {
+    const file = $("f" + i).files[0];
+    if (!file) return;
+    try { setPic(i, await shrink(file)); $("projectStatus").textContent = ""; }
+    catch { setPic(i, pics[i]); $("projectStatus").textContent = "That picture could not be opened. Try a JPG or PNG."; }
+  };
+  $("x" + i).onclick = () => setPic(i, "");
 }
 function openProject(project) {
   editingProject = project;
@@ -253,6 +290,8 @@ function openProject(project) {
   for (let i = 1; i <= 10; i++) {
     $("n" + i).value = group[i - 1]?.name || "";
     $("q" + i).value = group[i - 1]?.prompt || "";
+    $("m" + i).value = group[i - 1]?.video || "";
+    setPic(i, group[i - 1]?.image || "");
   }
   $("projectStatus").textContent = "";
   $("projectForm").hidden = false;
@@ -268,10 +307,11 @@ $("saveProject").onclick = () => {
     return warn("That project name is already used. Press Edit project on it instead.");
   const group = [];
   for (let i = 1; i <= 10; i++) {
-    const name = value("n" + i), prompt = value("q" + i);
-    if (!name && !prompt) continue;
+    const name = value("n" + i), prompt = value("q" + i), video = value("m" + i), image = pics[i] || "";
+    if (!name && !prompt && !image && !video) continue;
+    if (video && !isLink(video)) return warn("Character " + i + ": the video link must start with https://");
     if (!name || !prompt) return warn("Character " + i + " needs both a name and a prompt.");
-    group.push({project, name, prompt});
+    group.push({project, name, prompt, image, video});
   }
   if (!group.length) return warn("Add at least one character.");
   data.characters = data.characters.filter(c => c.project !== editingProject).concat(group);
