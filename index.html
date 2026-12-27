@@ -81,16 +81,17 @@ footer{text-align:center;padding:30px 18px;margin-top:44px;border-top:1px solid 
   <section id="pinSection"><h2>Pinned tools</h2><div class="grid" id="pinned"></div></section>
 
   <div id="tabs" role="group" aria-label="Workspaces">
-    <button data-tab="videos">Video prompts</button>
+    <button data-tab="videos">Master prompts</button>
     <button data-tab="characters">Character library</button>
     <button data-tab="tools">AI tools</button>
   </div>
 
-  <section class="tab" data-tab="videos"><h2>Videos and master prompts</h2>
+  <section class="tab" data-tab="videos"><h2>Master prompts</h2>
     <div class="creator card">
       <label for="pTitle">Video title</label><input id="pTitle">
-      <label for="pText">Master prompt</label><textarea id="pText" rows="6"></textarea>
-      <button class="main" id="addPrompt">Save video prompt</button>
+      <label for="pLink">YouTube video link (optional, visitors will see it)</label><input id="pLink" type="url">
+      <label for="pText">Master prompt used in this video</label><textarea id="pText" rows="6"></textarea>
+      <button class="main" id="addPrompt">Save master prompt</button>
     </div>
     <div class="grid" id="promptList"></div>
   </section>
@@ -171,9 +172,31 @@ const fill = (id, items, empty) => $(id).replaceChildren(...(items.length ? item
 function toolCard(t) {
   const card = el("div", {className:"card"}, el("h3", {textContent:t.name}));
   if (isLink(t.link)) card.append(el("a", {className:"open", href:t.link, target:"_blank", rel:"noopener", textContent:"Open " + t.name}), el("br"));
+  if (isLink(t.link)) card.append(shareButton(t.link, "🔗 Copy tool link"));
   card.append(ownerButton(t.pinned ? "Unpin" : "Pin to top", () => { t.pinned = !t.pinned; changed(); }), remove(data.tools, t));
   return card;
 }
+
+// A link that opens the site straight at one project
+const pageLink = (kind, name) => location.href.split("#")[0] + "#" + kind + "=" + encodeURIComponent(name);
+function shareButton(link, icon) {
+  const b = el("button", {textContent:icon});
+  b.onclick = async () => {
+    try { await navigator.clipboard.writeText(link); b.textContent = "Link copied"; setTimeout(() => b.textContent = icon, 2000); }
+    catch { prompt("Copy this project link:", link); }
+  };
+  return b;
+}
+function openShared() {
+  const match = location.hash.match(/^#(project|video)=(.*)$/);
+  if (!match) return;
+  const isProject = match[1] === "project";
+  showTab(isProject ? "characters" : "videos");
+  const name = decodeURIComponent(match[2]);
+  const list = $(isProject ? "charList" : "promptList");
+  [...list.children].find(c => c.querySelector("h3")?.textContent === name)?.scrollIntoView();
+}
+window.addEventListener("hashchange", openShared);
 
 function render() {
   const pins = data.tools.filter(t => t.pinned);
@@ -181,13 +204,16 @@ function render() {
   $("pinned").replaceChildren(...pins.map(toolCard));
 
   fill("promptList", data.prompts.map(p => el("article", {className:"card"},
-    el("h3", {textContent:p.title}), el("pre", {textContent:p.prompt}),
-    copyButton(p.prompt, "Copy master prompt"), remove(data.prompts, p))), "No video prompts yet.");
+    el("h3", {textContent:p.title}),
+    ...(isLink(p.link) ? [el("a", {className:"open", href:p.link, target:"_blank", rel:"noopener", textContent:"▶ Watch on YouTube"})] : []),
+    el("pre", {textContent:p.prompt}),
+    copyButton(p.prompt, "Copy master prompt"), " ", shareButton(pageLink("video", p.title), "🔗 Share"), remove(data.prompts, p))), "No master prompts yet.");
 
   fill("charList", [...new Set(data.characters.map(c => c.project))].map(project => {
     const group = data.characters.filter(c => c.project === project);
     return el("div", {className:"card"}, el("h3", {textContent:project}),
       el("p", {className:"none", textContent:group.length + " of 10 characters"}),
+      shareButton(pageLink("project", project), "🔗 Share project"),
       ownerButton("Edit project", () => openProject(project)),
       ownerButton("Delete project", () => {
         if (confirm("Delete this whole project?")) { data.characters = data.characters.filter(c => c.project !== project); $("projectForm").hidden = true; changed(); }
@@ -207,10 +233,11 @@ function added(fields, message) {
   say(message + " Download the updated site to publish it.");
 }
 $("addPrompt").onclick = () => {
-  const title = value("pTitle"), prompt = value("pText");
+  const title = value("pTitle"), prompt = value("pText"), link = value("pLink");
+  if (link && !isLink(link)) return say("The YouTube link must start with https://");
   if (!title || !prompt) return say("Enter a title and a master prompt.");
-  data.prompts.unshift({title, prompt});
-  added(["pTitle","pText"], "Video prompt saved.");
+  data.prompts.unshift({title, link, prompt});
+  added(["pTitle","pLink","pText"], "Master prompt saved.");
 };
 // Character projects: up to 10 characters, each with a name and a prompt
 let editingProject = null;
@@ -260,13 +287,13 @@ $("addTool").onclick = () => {
   added(["tName","tLink"], "Tool saved.");
 };
 
-// Copies your content from an older version of the site. Video links are left out.
+// Copies your content from an older version of the site.
 $("old").onchange = async () => {
   const file = $("old").files[0];
   if (!file) return;
   try {
     const old = JSON.parse((await file.text()).match(DATA_TAG)[2]);
-    data.prompts = old.prompts || (old.videos || []).filter(v => v.prompt).map(v => ({title:v.title, prompt:v.prompt}));
+    data.prompts = old.prompts || (old.videos || []).filter(v => v.prompt || v.master).map(v => ({title:v.title, link:v.link || v.youtube, prompt:v.prompt || v.master}));
     data.characters = old.characters || [];
     data.tools = old.tools || [];
     changed();
@@ -300,6 +327,7 @@ setTheme(data.theme);
 setEditing(location.hash === "#add");
 showTab("videos");
 render();
+openShared();
 </script>
 </body>
 </html>
