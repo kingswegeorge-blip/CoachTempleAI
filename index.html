@@ -6,100 +6,125 @@
 <title>CoachTempleAI | AI prompt library</title>
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef0f7;--card:#fff;--ink:#1d1b45;--soft:#55547a;--line:#cfd1e4;--gold:#f2a900;--hero:#24206b;--code:#f5f5fb;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--bg:#121029;--card:#1d1a3d;--ink:#f1effc;--soft:#b5b2d6;--line:#3b376b;--gold:#ffbd2e;--hero:#2b2678;--code:#141231;color-scheme:dark}}
+:root{--bg:#eef0f7;--card:#fff;--ink:#1d1b45;--soft:#55547a;--line:#cfd1e4;--accent:#f2a900;--on:#1d1b45;--hero:#24206b;--code:#f5f5fb;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#121029;--card:#1d1a3d;--ink:#f1effc;--soft:#b5b2d6;--line:#3b376b;--accent:#ffbd2e;--hero:#2b2678;--code:#141231;color-scheme:dark}}
+[data-theme=christmas]{--bg:#0e2b22;--card:#143a2e;--ink:#fbf7ee;--soft:#bcd3c8;--line:#2e5c4b;--accent:#f4c95d;--on:#3a1010;--hero:#9e1b2c;--code:#0b231b;color-scheme:dark}
+[data-theme=newyear]{--bg:#0b0d1c;--card:#161a33;--ink:#fff;--soft:#b9bddb;--line:#343a66;--accent:#e9d08a;--on:#141000;--hero:#3a1d63;--code:#0f1226;color-scheme:dark}
+[data-theme=ocean]{--bg:#e6f4f6;--card:#fff;--ink:#07333f;--soft:#42666f;--line:#bfdde2;--accent:#0b7285;--on:#fff;--hero:#064a5c;--code:#f0f9fa;color-scheme:light}
+[data-theme=sunset]{--bg:#2a1233;--card:#3b1c47;--ink:#fff1ea;--soft:#dfbfd4;--line:#66376f;--accent:#ff9e5e;--on:#2a1233;--hero:#a8325a;--code:#220e2a;color-scheme:dark}
+[data-theme=forest]{--bg:#eef3e8;--card:#fff;--ink:#1f3321;--soft:#55694f;--line:#ccdac2;--accent:#3f7d3a;--on:#fff;--hero:#23452a;--code:#f4f8f0;color-scheme:light}
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{font-family:Figtree,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
 h1,h2,h3,.brand{font-family:Marcellus,Georgia,serif;font-weight:400}
 .wrap{max-width:980px;margin:auto;padding:0 18px}
-header{background:var(--hero);color:#fff;text-align:center;padding-top:18px}
+header{position:relative;overflow:hidden;background:var(--hero);color:#fff;text-align:center;padding-top:18px}
+[data-theme=christmas] header::before{content:"";position:absolute;inset:-200px 0 0;pointer-events:none;background-image:radial-gradient(#fff 2px,transparent 3px),radial-gradient(#fff 1.5px,transparent 2px);background-size:100px 100px,66px 66px;opacity:.35;animation:snow 14s linear infinite}
+@keyframes snow{to{transform:translateY(200px)}}
+@media (prefers-reduced-motion:reduce){header::before{animation:none!important}}
+header .wrap{position:relative}
 .brand{font-size:1.3rem}
-h1{font-size:clamp(2rem,7vw,3.6rem);line-height:1.15;margin:30px auto 20px;max-width:16ch}
-.sub{display:inline-block;background:#d60000;color:#fff;font-weight:700;text-decoration:none;padding:13px 26px;border-radius:8px}
-nav{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;margin-top:20px}
-nav a{color:#fff;font-weight:600}
-.steps{height:36px;margin-top:30px;background:var(--bg);clip-path:polygon(0 100%,0 66%,20% 66%,20% 33%,38% 33%,38% 0,62% 0,62% 33%,80% 33%,80% 66%,100% 66%,100% 100%)}
+h1{font-size:clamp(2rem,7vw,3.6rem);line-height:1.15;margin:30px auto 20px;max-width:15ch}
+.sub{display:inline-block;background:#d60000;border:2px solid #fff;color:#fff;font-weight:700;text-decoration:none;padding:12px 24px;border-radius:8px}
+.steps{position:relative;height:36px;margin-top:30px;background:var(--bg);clip-path:polygon(0 100%,0 66%,20% 66%,20% 33%,38% 33%,38% 0,62% 0,62% 33%,80% 33%,80% 66%,100% 66%,100% 100%)}
+#themes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding-top:20px}
 section{padding-top:36px}
 h2{font-size:1.8rem;margin-bottom:14px}
 h3{font-size:1.3rem;margin-bottom:8px;overflow-wrap:anywhere}
 input,textarea,button{font:inherit;color:inherit}
 input,textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:11px}
 label{display:block;font-weight:600;margin:12px 0 4px}
-button{cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 16px;font-weight:600}
-.gold{background:var(--gold);border-color:var(--gold);color:#1d1b45}
-:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px;align-items:start}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;padding:16px;min-width:0}
-.video{border-radius:150px 150px 12px 12px;padding:0}
-.door{height:200px;background:var(--hero) center/cover}
-.video .body{padding:16px}
-a.link{color:var(--ink);font-weight:600;overflow-wrap:anywhere}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--code);border-radius:8px;padding:12px;margin:8px 0;max-height:220px;overflow:auto;font:.9rem/1.5 Figtree,system-ui,sans-serif}
-.label{font-weight:700;margin-top:12px}
+button,.open{cursor:pointer;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 16px;font-weight:600}
+.open{display:inline-block;text-decoration:none}
+.main,button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:20px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+#pinned .card{border:2px solid var(--accent)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--code);border-radius:8px;padding:12px;margin:8px 0 12px;max-height:220px;overflow:auto;font:.9rem/1.5 Figtree,system-ui,sans-serif}
+summary{cursor:pointer;font-weight:700;padding:8px 0}
 .none{color:var(--soft)}
-.remove{margin:10px 0 0 8px;display:none}
-.editing .remove{display:inline-block}
-#editor{display:none;padding-top:26px}
-.editing #editor{display:block}
-#editor .card{margin-bottom:18px}
-#editor .card button{margin-top:14px}
-#status{font-weight:700;margin:10px 0}
+.owner{display:none;margin:10px 8px 0 0}
+.editing .owner{display:inline-block}
+.creator{display:none;margin-bottom:20px}
+.editing .creator{display:block}
+.creator>button{margin:14px 8px 0 0}
+#tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding-top:22px}
+#editBtn{display:block;margin:18px auto 0}
+fieldset{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:14px;min-width:0}
+legend{font-weight:700;padding:0 6px}
+.tab[hidden]{display:none}
+#status{font-weight:700;margin:12px 0}
 footer{text-align:center;padding:30px 18px;margin-top:44px;border-top:1px solid var(--line);color:var(--soft)}
-footer button{display:block;margin:16px auto 0}
 </style>
 </head>
 <body>
 <header>
   <div class="wrap">
     <div class="brand">CoachTempleAI</div>
-    <h1>My videos, characters and AI tools</h1>
+    <h1>Master prompts, characters and AI tools</h1>
     <a class="sub" href="https://www.youtube.com/@coachtempleai?sub_confirmation=1" target="_blank" rel="noopener">▶ Subscribe on YouTube</a>
-    <nav><a href="#videos">Videos</a><a href="#characters">Characters</a><a href="#tools">AI tools</a></nav>
   </div>
   <div class="steps"></div>
 </header>
 
 <main class="wrap">
-  <div id="editor">
-    <div class="card">
-      <h3>Add a video</h3>
-      <label for="vTitle">Title</label><input id="vTitle">
-      <label for="vLink">YouTube video link</label><input id="vLink" type="url">
-      <label for="vPrompt">Master prompt</label><textarea id="vPrompt" rows="6"></textarea>
-      <button class="gold" id="addVideo">Add video</button>
-    </div>
-    <div class="card">
-      <h3>Add a character</h3>
-      <label for="cProject">Project name</label><input id="cProject">
-      <label for="cName">Character name</label><input id="cName">
-      <label for="cPrompt">Character prompt</label><textarea id="cPrompt" rows="4"></textarea>
-      <button class="gold" id="addChar">Add character</button>
-    </div>
-    <div class="card">
-      <h3>Add an AI tool</h3>
-      <label for="tName">Tool name</label><input id="tName">
-      <label for="tLink">Tool link</label><input id="tLink" type="url">
-      <button class="gold" id="addTool">Add tool</button>
-    </div>
+  <div id="themes" role="group" aria-label="Choose a theme"></div>
+  <button class="main" id="editBtn">✎ Add my content</button>
+
+  <div class="creator card" style="margin-top:18px">
+    <p>Press Save in a workspace below, then download the site and upload it to GitHub.</p>
+    <label for="old">Bring in content from my current index.html</label><input id="old" type="file" accept=".html,text/html">
     <p id="status" role="status"></p>
-    <button class="gold" id="download">Download updated site</button>
+    <button class="main" id="download">Download updated site</button>
   </div>
 
-  <section id="videos"><h2>Videos and master prompts</h2><div class="grid" id="videoList"></div></section>
-  <section id="characters"><h2>Character library</h2><div class="grid" id="charList"></div></section>
-  <section id="tools"><h2>AI tools</h2><div class="grid" id="toolList"></div></section>
+  <section id="pinSection"><h2>Pinned tools</h2><div class="grid" id="pinned"></div></section>
+
+  <div id="tabs" role="group" aria-label="Workspaces">
+    <button data-tab="videos">Video prompts</button>
+    <button data-tab="characters">Character library</button>
+    <button data-tab="tools">AI tools</button>
+  </div>
+
+  <section class="tab" data-tab="videos"><h2>Videos and master prompts</h2>
+    <div class="creator card">
+      <label for="pTitle">Video title</label><input id="pTitle">
+      <label for="pText">Master prompt</label><textarea id="pText" rows="6"></textarea>
+      <button class="main" id="addPrompt">Save video prompt</button>
+    </div>
+    <div class="grid" id="promptList"></div>
+  </section>
+
+  <section class="tab" data-tab="characters"><h2>Character library</h2>
+    <div class="creator">
+      <button class="main" id="newProject">+ Create new character project</button>
+    </div>
+    <div class="creator card" id="projectForm" hidden>
+      <label for="cProject">Project name</label><input id="cProject">
+      <div id="slots"></div>
+      <button class="main" id="saveProject">Save project</button>
+      <button id="cancel">Cancel</button>
+      <p id="projectStatus" role="status"></p>
+    </div>
+    <div class="grid" id="charList"></div>
+  </section>
+
+  <section class="tab" data-tab="tools"><h2>AI tools</h2>
+    <div class="creator card">
+      <label for="tName">Tool name</label><input id="tName">
+      <label for="tLink">Tool link</label><input id="tLink" type="url">
+      <button class="main" id="addTool">Save tool</button>
+    </div>
+    <div class="grid" id="toolList"></div>
+  </section>
 </main>
 
-<footer>
-  CoachTempleAI
-  <button id="edit">Add content</button>
-</footer>
+<footer>CoachTempleAI</footer>
 
-<script type="application/json" id="data">{"videos":[],"characters":[],"tools":[]}</script>
+<script type="application/json" id="data">{"theme":"christmas","prompts":[],"characters":[],"tools":[]}</script>
 <script>
 const PAGE = "<!DOCTYPE html>\n" + document.documentElement.outerHTML; // saved before anything is drawn
+const DATA_TAG = /(<script type="application\/json" id="data">)([\s\S]*?)(<\/script>)/;
 const $ = id => document.getElementById(id);
 const data = JSON.parse($("data").textContent);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
@@ -108,91 +133,150 @@ const value = id => $(id).value.trim();
 const say = text => $("status").textContent = text;
 let unsaved = false;
 
-function promptBlock(label, text) {
-  const box = el("div", {}, el("p", {className:"label", textContent:label}));
-  if (!text) { box.append(el("p", {className:"none", textContent:"No prompt added yet."})); return box; }
-  const button = el("button", {className:"gold", textContent:"Copy " + label.toLowerCase()});
-  button.onclick = async () => {
-    try { await navigator.clipboard.writeText(text); button.textContent = "Copied"; }
-    catch { button.textContent = "Select the text to copy it"; }
-    setTimeout(() => button.textContent = "Copy " + label.toLowerCase(), 2000);
+const THEMES = {temple:"Temple", christmas:"Christmas", newyear:"New Year", ocean:"Ocean", sunset:"Sunset", forest:"Forest"};
+function setTheme(name) {
+  document.documentElement.dataset.theme = name;
+  for (const b of $("themes").children) b.setAttribute("aria-pressed", b.dataset.name === name);
+}
+for (const [name, label] of Object.entries(THEMES)) {
+  const b = el("button", {textContent:label});
+  b.dataset.name = name;
+  b.onclick = () => {
+    setTheme(name);
+    if (document.body.classList.contains("editing")) { data.theme = name; unsaved = true; }
   };
-  box.append(el("pre", {textContent:text}), button);
-  return box;
+  $("themes").append(b);
 }
 
-function removeButton(list, item) {
-  const b = el("button", {className:"remove", textContent:"Remove"});
-  b.onclick = () => {
-    if (!confirm("Remove this?")) return;
-    list.splice(list.indexOf(item), 1);
-    unsaved = true;
-    render();
+function copyButton(text, label) {
+  const b = el("button", {className:"main", textContent:label});
+  b.onclick = async () => {
+    try { await navigator.clipboard.writeText(text); b.textContent = "Copied"; }
+    catch { b.textContent = "Select the text to copy it"; }
+    setTimeout(() => b.textContent = label, 2000);
   };
   return b;
 }
+function changed() { unsaved = true; render(); }
+function ownerButton(label, action) {
+  const b = el("button", {className:"owner", textContent:label});
+  b.onclick = action;
+  return b;
+}
+const remove = (list, item) => ownerButton("Remove", () => {
+  if (confirm("Remove this?")) { list.splice(list.indexOf(item), 1); changed(); }
+});
+const fill = (id, items, empty) => $(id).replaceChildren(...(items.length ? items : [el("p", {className:"none", textContent:empty})]));
 
-const linkOrNone = url => isLink(url)
-  ? el("a", {className:"link", href:url, target:"_blank", rel:"noopener", textContent:url})
-  : el("p", {className:"none", textContent:"No link added yet."});
-
-function fill(id, items, emptyText) {
-  $(id).replaceChildren(...(items.length ? items : [el("p", {className:"none", textContent:emptyText})]));
+function toolCard(t) {
+  const card = el("div", {className:"card"}, el("h3", {textContent:t.name}));
+  if (isLink(t.link)) card.append(el("a", {className:"open", href:t.link, target:"_blank", rel:"noopener", textContent:"Open " + t.name}), el("br"));
+  card.append(ownerButton(t.pinned ? "Unpin" : "Pin to top", () => { t.pinned = !t.pinned; changed(); }), remove(data.tools, t));
+  return card;
 }
 
 function render() {
-  fill("videoList", data.videos.map(v => {
-    const door = el("div", {className:"door"});
-    const yt = (v.link.match(/(?:youtu\.be\/|v=|shorts\/|live\/)([\w-]{11})/) || [])[1];
-    if (yt) door.style.backgroundImage = `url(https://img.youtube.com/vi/${yt}/hqdefault.jpg)`;
-    return el("article", {className:"card video"}, door, el("div", {className:"body"},
-      el("h3", {textContent:v.title}), linkOrNone(v.link), promptBlock("Master prompt", v.prompt), removeButton(data.videos, v)));
-  }), "No videos yet.");
+  const pins = data.tools.filter(t => t.pinned);
+  $("pinSection").hidden = !pins.length;
+  $("pinned").replaceChildren(...pins.map(toolCard));
 
-  const projects = [...new Set(data.characters.map(c => c.project))];
-  fill("charList", projects.map(p => {
-    const group = data.characters.filter(c => c.project === p);
-    return el("div", {className:"card"}, el("h3", {textContent:p}),
+  fill("promptList", data.prompts.map(p => el("article", {className:"card"},
+    el("h3", {textContent:p.title}), el("pre", {textContent:p.prompt}),
+    copyButton(p.prompt, "Copy master prompt"), remove(data.prompts, p))), "No video prompts yet.");
+
+  fill("charList", [...new Set(data.characters.map(c => c.project))].map(project => {
+    const group = data.characters.filter(c => c.project === project);
+    return el("div", {className:"card"}, el("h3", {textContent:project}),
       el("p", {className:"none", textContent:group.length + " of 10 characters"}),
+      ownerButton("Edit project", () => openProject(project)),
+      ownerButton("Delete project", () => {
+        if (confirm("Delete this whole project?")) { data.characters = data.characters.filter(c => c.project !== project); $("projectForm").hidden = true; changed(); }
+      }),
       ...group.map(c => el("details", {}, el("summary", {textContent:c.name}),
-        promptBlock("Character prompt", c.prompt), removeButton(data.characters, c))));
+        el("pre", {textContent:c.prompt || "No prompt added yet."}),
+        ...(c.prompt ? [copyButton(c.prompt, "Copy character prompt")] : []))));
   }), "No characters yet.");
 
-  fill("toolList", data.tools.map(t => el("div", {className:"card"},
-    el("h3", {textContent:t.name}), linkOrNone(t.link), removeButton(data.tools, t))), "No AI tools yet.");
+  fill("toolList", data.tools.filter(t => !t.pinned).map(toolCard),
+    pins.length ? "All your tools are pinned at the top." : "No AI tools yet.");
 }
 
-function add(list, item, fields, message) {
-  list.push(item);
+function added(fields, message) {
   fields.forEach(id => $(id).value = "");
-  unsaved = true;
-  render();
+  changed();
   say(message + " Download the updated site to publish it.");
 }
+$("addPrompt").onclick = () => {
+  const title = value("pTitle"), prompt = value("pText");
+  if (!title || !prompt) return say("Enter a title and a master prompt.");
+  data.prompts.unshift({title, prompt});
+  added(["pTitle","pText"], "Video prompt saved.");
+};
+// Character projects: up to 10 characters, each with a name and a prompt
+let editingProject = null;
+for (let i = 1; i <= 10; i++) {
+  $("slots").append(el("fieldset", {}, el("legend", {textContent:"Character " + i}),
+    el("label", {htmlFor:"n" + i, textContent:"Name"}), el("input", {id:"n" + i}),
+    el("label", {htmlFor:"q" + i, textContent:"Prompt"}), el("textarea", {id:"q" + i, rows:3})));
+}
+function openProject(project) {
+  editingProject = project;
+  const group = data.characters.filter(c => c.project === project);
+  $("cProject").value = project || "";
+  for (let i = 1; i <= 10; i++) {
+    $("n" + i).value = group[i - 1]?.name || "";
+    $("q" + i).value = group[i - 1]?.prompt || "";
+  }
+  $("projectStatus").textContent = "";
+  $("projectForm").hidden = false;
+  $("projectForm").scrollIntoView();
+}
+$("newProject").onclick = () => openProject(null);
+$("cancel").onclick = () => $("projectForm").hidden = true;
+$("saveProject").onclick = () => {
+  const warn = text => $("projectStatus").textContent = text;
+  const project = value("cProject");
+  if (!project) return warn("Enter a project name.");
+  if (data.characters.some(c => c.project !== editingProject && c.project.toLowerCase() === project.toLowerCase()))
+    return warn("That project name is already used. Press Edit project on it instead.");
+  const group = [];
+  for (let i = 1; i <= 10; i++) {
+    const name = value("n" + i), prompt = value("q" + i);
+    if (!name && !prompt) continue;
+    if (!name || !prompt) return warn("Character " + i + " needs both a name and a prompt.");
+    group.push({project, name, prompt});
+  }
+  if (!group.length) return warn("Add at least one character.");
+  data.characters = data.characters.filter(c => c.project !== editingProject).concat(group);
+  $("projectForm").hidden = true;
+  changed();
+  say("Project saved. Download the updated site to publish it.");
+};
 
-$("addVideo").onclick = () => {
-  const title = value("vTitle"), link = value("vLink"), prompt = value("vPrompt");
-  if (!title || !isLink(link)) return say("Enter a title and a YouTube link starting with https://");
-  add(data.videos, {title, link, prompt}, ["vTitle","vLink","vPrompt"], "Video added.");
-};
-$("addChar").onclick = () => {
-  let project = value("cProject");
-  const name = value("cName"), prompt = value("cPrompt");
-  if (!project || !name) return say("Enter a project name and a character name.");
-  const group = data.characters.filter(c => c.project.toLowerCase() === project.toLowerCase());
-  if (group.length >= 10) return say("This project already has 10 characters.");
-  if (group[0]) project = group[0].project;
-  add(data.characters, {project, name, prompt}, ["cName","cPrompt"], "Character added.");
-};
 $("addTool").onclick = () => {
   const name = value("tName"), link = value("tLink");
   if (!name || !isLink(link)) return say("Enter a tool name and a link starting with https://");
-  add(data.tools, {name, link}, ["tName","tLink"], "Tool added.");
+  data.tools.push({name, link, pinned:false});
+  added(["tName","tLink"], "Tool saved.");
+};
+
+// Copies your content from an older version of the site. Video links are left out.
+$("old").onchange = async () => {
+  const file = $("old").files[0];
+  if (!file) return;
+  try {
+    const old = JSON.parse((await file.text()).match(DATA_TAG)[2]);
+    data.prompts = old.prompts || (old.videos || []).filter(v => v.prompt).map(v => ({title:v.title, prompt:v.prompt}));
+    data.characters = old.characters || [];
+    data.tools = old.tools || [];
+    changed();
+    say("Your content is in. Download the updated site to publish it.");
+  } catch { say("No saved content found in that file."); }
 };
 
 $("download").onclick = () => {
   const json = JSON.stringify(data).replace(/</g, "\\u003c");
-  const page = PAGE.replace(/(<script type="application\/json" id="data">)[\s\S]*?(<\/script>)/, (m, a, b) => a + json + b);
+  const page = PAGE.replace(DATA_TAG, (m, a, b, c) => a + json + c);
   const a = el("a", {href:URL.createObjectURL(new Blob([page], {type:"text/html"})), download:"index.html"});
   document.body.append(a);
   a.click();
@@ -201,12 +285,20 @@ $("download").onclick = () => {
   say("Downloaded. Upload index.html to GitHub to publish.");
 };
 
-$("edit").onclick = () => {
-  const on = document.body.classList.toggle("editing");
-  $("edit").textContent = on ? "Close editor" : "Add content";
-  if (on) $("editor").scrollIntoView();
-};
+function showTab(name) {
+  for (const s of document.querySelectorAll(".tab")) s.hidden = s.dataset.tab !== name;
+  for (const b of $("tabs").children) b.setAttribute("aria-pressed", b.dataset.tab === name);
+}
+for (const b of $("tabs").children) b.onclick = () => showTab(b.dataset.tab);
+function setEditing(on) {
+  document.body.classList.toggle("editing", on);
+  $("editBtn").textContent = on ? "Close my workspace" : "✎ Add my content";
+}
+$("editBtn").onclick = () => setEditing(!document.body.classList.contains("editing"));
 window.onbeforeunload = e => { if (unsaved) e.preventDefault(); };
+setTheme(data.theme);
+setEditing(location.hash === "#add");
+showTab("videos");
 render();
 </script>
 </body>
