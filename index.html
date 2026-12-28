@@ -337,4 +337,270 @@ data.movies ||= [];
 let editingMovie = null;
 function charRow(c = {}) {
   if ($("mChars").children.length >= 10) { $("movieStatus").textContent = "A movie can have up to 10 characters."; return; }
-  const name = el("input", {value:c.name || "", ariaLabel:"Character name"}), prompt = el("textarea", {rows:3, value:c.prompt || "", ariaLabel:"Character prom
+  const name = el("input", {value:c.name || "", ariaLabel:"Character name"}), prompt = el("textarea", {rows:3, value:c.prompt || "", ariaLabel:"Character prompt"});
+  const row = el("fieldset", {}, el("legend", {textContent:"Character"}), el("label", {textContent:"Name"}), name, el("label", {textContent:"Character prompt"}), prompt);
+  const drop = el("button", {textContent:"Remove character"});
+  drop.onclick = () => row.remove();
+  row.append(drop);
+  $("mChars").append(row);
+}
+let movieKind = "scene", movieThumb = "";
+function setKind(kind) {
+  movieKind = kind;
+  $("kindChar").setAttribute("aria-pressed", kind === "character");
+  $("kindScene").setAttribute("aria-pressed", kind === "scene");
+  $("charPart").hidden = kind !== "character";
+  if (kind === "character" && !$("mChars").children.length) charRow();
+}
+function setThumb(src) {
+  movieThumb = src;
+  $("mPreview").hidden = $("mNoThumb").hidden = !src;
+  if (src) $("mPreview").src = src; else $("mPreview").removeAttribute("src");
+  $("mThumb").value = "";
+}
+$("kindChar").onclick = () => setKind("character");
+$("kindScene").onclick = () => setKind("scene");
+$("mNoThumb").onclick = () => setThumb("");
+$("mThumb").onchange = async () => {
+  const file = $("mThumb").files[0];
+  if (!file) return;
+  try { setThumb(await shrink(file)); $("movieStatus").textContent = ""; }
+  catch { $("mThumb").value = ""; $("movieStatus").textContent = "That picture could not be opened. Try a JPG or PNG."; }
+};
+// Older movies saved each scene as plain text, which was the video prompt
+const asScene = x => typeof x === "string" ? {image:"", video:x} : x;
+function sceneRow(scene = {image:"", video:""}) {
+  const column = (label, kind, text) => el("div", {}, el("label", {textContent:label}),
+    el("textarea", {rows:5, value:text, className:kind, ariaLabel:label}));
+  const row = el("fieldset", {}, el("legend", {textContent:"Scene"}),
+    el("div", {className:"pair"}, column("Image prompt", "imagePrompt", scene.image), column("Video prompt", "videoPrompt", scene.video)));
+  const drop = el("button", {textContent:"Remove scene"});
+  drop.onclick = () => row.remove();
+  row.append(drop);
+  $("mScenes").append(row);
+}
+function openMovie(movie) {
+  editingMovie = movie;
+  $("mTitle").value = movie?.title || "";
+  $("mMaster").value = movie?.master || "";
+  $("mChars").replaceChildren();
+  $("mScenes").replaceChildren();
+  (movie?.characters || []).forEach(charRow);
+  (movie?.scenes || []).map(asScene).forEach(sceneRow);
+  if (!movie?.scenes?.length) sceneRow();
+  setThumb(movie?.thumb || "");
+  setKind(movie ? movie.kind || (movie.characters?.length ? "character" : "scene") : "scene");
+  $("movieStatus").textContent = "";
+  $("movieForm").hidden = false;
+  $("movieForm").scrollIntoView();
+}
+$("newMovie").onclick = () => openMovie(null);
+$("mAddChar").onclick = () => charRow();
+$("mAddScene").onclick = () => sceneRow();
+$("mCancel").onclick = () => $("movieForm").hidden = true;
+$("saveMovie").onclick = () => {
+  const warn = text => $("movieStatus").textContent = text;
+  const title = value("mTitle"), master = value("mMaster");
+  const characters = movieKind !== "character" ? [] : [...$("mChars").children].map(r => ({name:r.querySelector("input").value.trim(), prompt:r.querySelector("textarea").value.trim()})).filter(c => c.name || c.prompt);
+  const scenes = [...$("mScenes").children].map(r => ({image:r.querySelector(".imagePrompt").value.trim(), video:r.querySelector(".videoPrompt").value.trim()})).filter(x => x.image || x.video);
+  if (!title) return warn("Enter a movie title.");
+  if (characters.some(c => !c.name || !c.prompt)) return warn("Each character needs a name and a prompt.");
+  if (movieKind === "character" && !characters.length) return warn("Add at least one character.");
+  if (!master && !scenes.length) return warn("Add a master prompt, an image prompt or a video prompt.");
+  const movie = {title, kind:movieKind, thumb:movieThumb, characters, master, scenes};
+  if (editingMovie) data.movies.splice(data.movies.indexOf(editingMovie), 1, movie);
+  else data.movies.unshift(movie);
+  $("movieForm").hidden = true;
+  changed();
+  say("Movie saved. Download the updated site to publish it.");
+};
+function movieCard(m) {
+  const block = (label, text, button) => el("div", {}, el("h3", {textContent:label}), el("pre", {textContent:text}), copyButton(text, button));
+  const kind = m.kind || (m.characters.length ? "character" : "scene");
+  const card = el("article", {className:"card"}, ...(m.thumb ? [el("img", {className:"pic", src:m.thumb, alt:"Thumbnail for " + m.title})] : []),
+    el("h3", {textContent:m.title}), el("p", {className:"none", textContent:kind === "character" ? "Character to AI film" : "Scene by scene"}));
+  if (m.characters.length) card.append(el("details", {}, el("summary", {textContent:"Characters"}), ...m.characters.map(c => block(c.name, c.prompt, "Copy character prompt"))));
+  if (m.master) card.append(el("details", {}, el("summary", {textContent:"Master prompt"}), block("Master prompt", m.master, "Copy master prompt")));
+  const column = (heading, key) => {
+    const rows = m.scenes.map(asScene).map((x, i) => x[key] ? block("Scene " + (i + 1), x[key], "Copy scene " + (i + 1)) : null).filter(Boolean);
+    return el("div", {}, el("h3", {textContent:heading}), ...rows);
+  };
+  if (m.scenes.length) card.append(el("details", {}, el("summary", {textContent:"Image and video prompts"}),
+    el("div", {className:"pair"}, column("Image prompts", "image"), column("Video prompts", "video"))));
+  card.append(ownerButton("Edit movie", () => openMovie(m)), confirmButton("Delete movie", () => { data.movies.splice(data.movies.indexOf(m), 1); $("movieForm").hidden = true; changed(); }));
+  return card;
+}
+
+function render() {
+  fill("movieList", data.movies.map(movieCard), "No AI movies yet.");
+  sheetOptions($("ySheet"), $("ySheet").value);
+  const pins = data.tools.filter(t => t.pinned);
+  $("pinSection").hidden = !pins.length;
+  $("pinned").replaceChildren(...pins.map(toolCard));
+
+  fill("videoList", films().slice(0, shownVideos).map((p, i) => {
+    const card = promptCard(p);
+    const open = el("button", {className:"main", textContent:"Open film"});
+    open.onclick = () => showFilm(i);
+    card.querySelector("h3").after(open);
+    addSheet(card, p);
+    return card;
+  }), "No videos yet.");
+  $("more").hidden = films().length <= shownVideos;
+  fill("promptList", data.prompts.filter(p => !p.link).map(promptCard), "No master prompts yet.");
+
+  fill("charList", [...new Set(data.characters.map(c => c.project))].map(project => {
+    const group = data.characters.filter(c => c.project === project);
+    return el("div", {className:"card"}, el("h3", {textContent:project}),
+      el("p", {className:"none", textContent:group.length + " of 10 characters"}),
+      shareButton(pageLink("project", project), "🔗 Share project"),
+      ownerButton("Edit project", () => openProject(project)),
+      confirmButton("Delete project", () => { data.characters = data.characters.filter(c => c.project !== project); $("projectForm").hidden = true; changed(); }),
+      ...group.map(c => el("details", {}, el("summary", {textContent:c.name}),
+        ...(c.image ? [el("img", {className:"pic", src:c.image, alt:c.name})] : []),
+        el("pre", {textContent:c.prompt || "No prompt added yet."}),
+        ...(c.prompt ? [copyButton(c.prompt, "Copy character prompt")] : []))));
+  }), "No characters yet.");
+
+  fill("toolList", data.tools.filter(t => !t.pinned).sort((a, b) => (a.group === "Free tools") - (b.group === "Free tools")).map(toolCard),
+    pins.length ? "All your tools are pinned at the top." : "No AI tools yet.");
+}
+
+function added(fields, message) {
+  fields.forEach(id => $(id).value = "");
+  changed();
+  say(message + " Download the updated site to publish it.");
+}
+$("addVideo").onclick = () => {
+  const title = value("yTitle"), link = value("yLink"), prompt = value("yText");
+  if (!title || !prompt) return say("Enter a video title and its master prompt.");
+  if (!youtubeId(link)) return say("Paste a full YouTube video link starting with https://");
+  data.prompts.unshift({title, link, prompt, sheet:$("ySheet").value});
+  $("ySheet").value = "";
+  added(["yTitle","yLink","yText"], "Video saved.");
+};
+$("addPrompt").onclick = () => {
+  const title = value("pTitle"), prompt = value("pText");
+  if (!title || !prompt) return say("Enter a title and a master prompt.");
+  data.prompts.unshift({title, prompt});
+  added(["pTitle","pText"], "Master prompt saved.");
+};
+// Character projects: up to 10 characters, each with a name and a prompt
+let editingProject = null;
+const pics = []; // one picture for each of the 10 slots
+function setPic(i, src) {
+  pics[i] = src;
+  $("v" + i).hidden = $("x" + i).hidden = !src;
+  if (src) $("v" + i).src = src; else $("v" + i).removeAttribute("src");
+  $("f" + i).value = "";
+}
+// Shrinks a photo so your site stays fast to load
+async function shrink(file) {
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.src = url;
+  await img.decode();
+  URL.revokeObjectURL(url);
+  const scale = Math.min(1, 800 / Math.max(img.width, img.height));
+  const canvas = el("canvas", {width:Math.round(img.width * scale), height:Math.round(img.height * scale)});
+  const paint = canvas.getContext("2d");
+  paint.fillStyle = "#fff";
+  paint.fillRect(0, 0, canvas.width, canvas.height);
+  paint.drawImage(img, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL("image/jpeg", 0.8);
+}
+for (let i = 1; i <= 10; i++) {
+  $("slots").append(el("fieldset", {}, el("legend", {textContent:"Character " + i}),
+    el("label", {htmlFor:"n" + i, textContent:"Name"}), el("input", {id:"n" + i}),
+    el("label", {htmlFor:"q" + i, textContent:"Prompt"}), el("textarea", {id:"q" + i, rows:3}),
+    el("label", {htmlFor:"f" + i, textContent:"Picture"}), el("input", {id:"f" + i, type:"file", accept:"image/*"}),
+    el("img", {id:"v" + i, className:"pic", alt:"Preview of character " + i, hidden:true}),
+    el("button", {id:"x" + i, textContent:"Remove picture", hidden:true})));
+  $("f" + i).onchange = async () => {
+    const file = $("f" + i).files[0];
+    if (!file) return;
+    try { setPic(i, await shrink(file)); $("projectStatus").textContent = ""; }
+    catch { setPic(i, pics[i]); $("projectStatus").textContent = "That picture could not be opened. Try a JPG or PNG."; }
+  };
+  $("x" + i).onclick = () => setPic(i, "");
+}
+function openProject(project) {
+  editingProject = project;
+  const group = data.characters.filter(c => c.project === project);
+  $("cProject").value = project || "";
+  for (let i = 1; i <= 10; i++) {
+    $("n" + i).value = group[i - 1]?.name || "";
+    $("q" + i).value = group[i - 1]?.prompt || "";
+    setPic(i, group[i - 1]?.image || "");
+  }
+  $("projectStatus").textContent = "";
+  $("projectForm").hidden = false;
+  $("projectForm").scrollIntoView();
+}
+$("newProject").onclick = () => openProject(null);
+$("cancel").onclick = () => $("projectForm").hidden = true;
+$("saveProject").onclick = () => {
+  const warn = text => $("projectStatus").textContent = text;
+  const project = value("cProject");
+  if (!project) return warn("Enter a project name.");
+  if (data.characters.some(c => c.project !== editingProject && c.project.toLowerCase() === project.toLowerCase()))
+    return warn("That project name is already used. Press Edit project on it instead.");
+  const group = [];
+  for (let i = 1; i <= 10; i++) {
+    const name = value("n" + i), prompt = value("q" + i), image = pics[i] || "";
+    if (!name && !prompt && !image) continue;
+    if (!name || !prompt) return warn("Character " + i + " needs both a name and a prompt.");
+    group.push({project, name, prompt, image});
+  }
+  if (!group.length) return warn("Add at least one character.");
+  data.characters = data.characters.filter(c => c.project !== editingProject).concat(group);
+  for (const p of data.prompts) if (editingProject && p.sheet === editingProject) p.sheet = project;
+  $("projectForm").hidden = true;
+  changed();
+  say("Project saved. Download the updated site to publish it.");
+};
+
+$("addTool").onclick = () => {
+  const name = value("tName"), link = value("tLink");
+  if (!name || !isLink(link)) return say("Enter a tool name and a link starting with https://");
+  data.tools.push({name, link, about:value("tAbout"), group:$("tGroup").value, pinned:false});
+  added(["tName","tLink","tAbout"], "Tool saved.");
+};
+
+$("download").onclick = () => {
+  const json = JSON.stringify(data).replace(/</g, "\\u003c");
+  const page = PAGE.replace(DATA_TAG, (m, a, b, c) => a + json + c);
+  const a = el("a", {href:URL.createObjectURL(new Blob([page], {type:"text/html"})), download:"index.html"});
+  document.body.append(a);
+  a.click();
+  a.remove();
+  unsaved = false;
+  say("Downloaded. Upload index.html to GitHub to publish.");
+};
+
+function showTab(name) {
+  for (const s of document.querySelectorAll(".tab")) s.hidden = s.dataset.tab !== name;
+  for (const b of $("tabs").children) b.setAttribute("aria-pressed", b.dataset.tab === name);
+}
+for (const b of $("tabs").children) b.onclick = () => {
+  showTab(b.dataset.tab);
+  $("tabs").scrollIntoView({behavior:"smooth"});
+};
+function setEditing(on) {
+  document.body.classList.toggle("editing", on);
+  $("editBtn").textContent = on ? "Close my workspace" : "✎ Add my content";
+}
+$("editBtn").onclick = () => {
+  setEditing(!document.body.classList.contains("editing"));
+  if (document.body.classList.contains("editing")) $("tabs").scrollIntoView({behavior:"smooth"});
+};
+window.onbeforeunload = e => { if (unsaved) e.preventDefault(); };
+setTheme(data.theme);
+setEditing(location.hash === "#add");
+showTab("videos");
+render();
+$("broken")?.remove();
+openShared();
+</script>
+</body>
+</html>
