@@ -83,6 +83,7 @@ dialog::backdrop{background:#000d}
 .pair>div{min-width:0}
 .choice{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 #charPart[hidden]{display:none}
+.skillName{display:inline-block;background:var(--accent);color:var(--on);padding:4px 12px;border-radius:6px}
 </style>
 </head>
 <body>
@@ -114,6 +115,7 @@ dialog::backdrop{background:#000d}
     <button data-tab="characters">Character library</button>
     <button data-tab="movies">AI movies</button>
     <button data-tab="tools">AI tools</button>
+    <button data-tab="skills">AI skills</button>
   </div>
 
   <section class="tab" data-tab="videos"><h2>YouTube videos and their master prompts</h2>
@@ -182,6 +184,12 @@ dialog::backdrop{background:#000d}
       <button class="main" id="addTool">Save tool</button>
     </div>
     <div class="grid" id="toolList"></div>
+  </section>
+  <section class="tab" data-tab="skills"><h2>AI skills</h2>
+    <div class="creator card">
+      <label for="kFile">Upload a skill file</label><input id="kFile" type="file">
+    </div>
+    <div class="grid" id="skillList"></div>
   </section>
 </main>
 
@@ -431,7 +439,40 @@ function movieCard(m) {
   return card;
 }
 
+data.skills ||= [];
+$("kFile").onchange = () => {
+  const file = $("kFile").files[0];
+  if (!file) return;
+  if (file.size > 2000000) { $("kFile").value = ""; return say("That file is over 2 MB. Choose a smaller one."); }
+  const reader = new FileReader();
+  reader.onload = () => {
+    data.skills.unshift({name:file.name.replace(/\.[^.]+$/, "") || file.name, file:file.name, url:reader.result});
+    added(["kFile"], "Skill uploaded.");
+  };
+  reader.onerror = () => say("That file could not be read.");
+  reader.readAsDataURL(file);
+};
+function skillCard(k) {
+  const card = el("article", {className:"card"}, el("h3", {}, el("span", {className:"skillName", textContent:k.name})));
+  if (k.url) card.append(el("a", {className:"open", href:k.url, download:k.file, textContent:"Download skill"}), el("br"));
+  else if (k.text) card.append(el("pre", {textContent:k.text}), copyButton(k.text, "Copy skill"));
+  const rename = ownerButton("Rename", () => {
+    const box = el("input", {value:k.name, ariaLabel:"New skill name"});
+    const save = ownerButton("Save name", () => {
+      if (!box.value.trim()) return say("Enter a name for the skill.");
+      k.name = box.value.trim();
+      changed();
+      say("Skill renamed. Download the updated site to publish it.");
+    });
+    rename.replaceWith(box, save);
+    box.focus();
+  });
+  card.append(rename, remove(data.skills, k));
+  return card;
+}
+
 function render() {
+  fill("skillList", data.skills.map(skillCard), "No AI skills yet.");
   fill("movieList", data.movies.map(movieCard), "No AI movies yet.");
   sheetOptions($("ySheet"), $("ySheet").value);
   const pins = data.tools.filter(t => t.pinned);
