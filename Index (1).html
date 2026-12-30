@@ -2,166 +2,341 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#101827">
-<title>CoachTempleAI — AI Prompt Library</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CoachTempleAI | AI prompt library</title>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0b1220;--panel:#121d30;--panel2:#18263c;--text:#f4f7fb;--muted:#a8b4c7;--line:#293951;--accent:#7c5cff;--accent2:#20c7a5;--danger:#ff6b78}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101a2b,#080d17 65%);color:var(--text);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;min-height:100vh}
-header{padding:22px max(18px,calc((100% - 1100px)/2));border-bottom:1px solid var(--line);background:#0b1220eF;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
-.brand{font-size:22px;font-weight:850;letter-spacing:.2px}.brand span{color:#a996ff}.tagline{color:var(--muted);font-size:13px}
-main{max-width:1100px;margin:auto;padding:28px 18px 70px}.hero{padding:32px 24px;border:1px solid var(--line);border-radius:22px;background:radial-gradient(circle at 90% 0%,#493d8755,transparent 35%),var(--panel);margin-bottom:24px}
-h1{font-size:clamp(30px,6vw,48px);line-height:1.1;margin:0 0 12px}.hero p{color:var(--muted);max-width:650px;margin:0}
-.toolbar{display:grid;grid-template-columns:1fr 220px;gap:12px;margin:18px 0}
-input,textarea,select{width:100%;background:#0b1423;border:1px solid var(--line);border-radius:11px;padding:13px;color:var(--text);font:inherit;outline:none}
-input:focus,textarea:focus,select:focus{border-color:var(--accent)}textarea{min-height:150px;resize:vertical}
-button{border:0;border-radius:11px;padding:11px 16px;background:var(--accent);color:white;font-weight:750;font:inherit;cursor:pointer}
-button.secondary{background:#26364f}button.danger{background:#a83243}button:disabled{opacity:.55;cursor:wait}
-.status{color:var(--muted);font-size:14px;margin:12px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:15px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px;min-width:0}
-.pill{display:inline-block;width:max-content;max-width:100%;padding:4px 10px;border-radius:99px;background:#30285a;color:#c9bdff;font-size:12px;font-weight:700}
-.card h3{margin:0;font-size:19px;line-height:1.25}.card p{margin:0;color:var(--muted);font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
-.prompt{background:#0a1321;border:1px solid var(--line);border-radius:10px;padding:12px;color:#dce5f2;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}.actions button{font-size:13px;padding:9px 12px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;margin:18px 0}
-.panel h2{margin:0 0 12px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.full{grid-column:1/-1}
-.hidden{display:none!important}.topactions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
-footer{text-align:center;color:var(--muted);font-size:13px;padding:26px}
-@media(max-width:620px){.toolbar,.formgrid{grid-template-columns:1fr}.hero{padding:25px 18px}header{padding:16px 18px}}
+:root{--bg:#eef0f7;--card:#fff;--ink:#1d1b45;--soft:#55547a;--line:#cfd1e4;--accent:#f2a900;--on:#1d1b45;--hero:#24206b;--code:#f5f5fb;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#121029;--card:#1d1a3d;--ink:#f1effc;--soft:#b5b2d6;--line:#3b376b;--accent:#ffbd2e;--hero:#2b2678;--code:#141231;color-scheme:dark}}
+[data-theme=christmas]{--bg:#0e2b22;--card:#143a2e;--ink:#fbf7ee;--soft:#bcd3c8;--line:#2e5c4b;--accent:#f4c95d;--on:#3a1010;--hero:#9e1b2c;--code:#0b231b;color-scheme:dark}
+[data-theme=newyear]{--bg:#0b0d1c;--card:#161a33;--ink:#fff;--soft:#b9bddb;--line:#343a66;--accent:#e9d08a;--on:#141000;--hero:#3a1d63;--code:#0f1226;color-scheme:dark}
+[data-theme=ocean]{--bg:#e6f4f6;--card:#fff;--ink:#07333f;--soft:#42666f;--line:#bfdde2;--accent:#0b7285;--on:#fff;--hero:#064a5c;--code:#f0f9fa;color-scheme:light}
+[data-theme=sunset]{--bg:#2a1233;--card:#3b1c47;--ink:#fff1ea;--soft:#dfbfd4;--line:#66376f;--accent:#ff9e5e;--on:#2a1233;--hero:#a8325a;--code:#220e2a;color-scheme:dark}
+[data-theme=forest]{--bg:#eef3e8;--card:#fff;--ink:#1f3321;--soft:#55694f;--line:#ccdac2;--accent:#3f7d3a;--on:#fff;--hero:#23452a;--code:#f4f8f0;color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Figtree,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+h1,h2,h3,.brand{font-family:Marcellus,Georgia,serif;font-weight:400}
+.wrap{max-width:980px;margin:auto;padding:0 18px}
+header{position:relative;overflow:hidden;background:var(--hero);color:#fff;text-align:center;padding-top:18px}
+[data-theme=christmas] header::before{content:"";position:absolute;inset:-200px 0 0;pointer-events:none;background-image:radial-gradient(#fff 2px,transparent 3px),radial-gradient(#fff 1.5px,transparent 2px);background-size:100px 100px,66px 66px;opacity:.35;animation:snow 14s linear infinite}
+@keyframes snow{to{transform:translateY(200px)}}
+@media (prefers-reduced-motion:reduce){header::before{animation:none!important}}
+header .wrap{position:relative}
+.brand{font-size:1.3rem}
+h1{font-size:clamp(2rem,7vw,3.6rem);line-height:1.15;margin:30px auto 20px;max-width:15ch}
+.sub{display:inline-block;background:#d60000;border:2px solid #fff;color:#fff;font-weight:700;text-decoration:none;padding:12px 24px;border-radius:8px}
+.steps{position:relative;height:36px;margin-top:30px;background:var(--bg);clip-path:polygon(0 100%,0 66%,20% 66%,20% 33%,38% 33%,38% 0,62% 0,62% 33%,80% 33%,80% 66%,100% 66%,100% 100%)}
+#themes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding-top:20px}
+section{padding-top:36px}
+h2{font-size:1.8rem;margin-bottom:14px}
+h3{font-size:1.3rem;margin-bottom:8px;overflow-wrap:anywhere}
+input,textarea,button{font:inherit;color:inherit}
+select{font:inherit;color:inherit;width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:11px}
+input,textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:11px}
+label{display:block;font-weight:600;margin:12px 0 4px}
+button,.open,summary,input[type=file]{cursor:pointer;touch-action:manipulation}
+button:active,.open:active{transform:scale(.97)}
+button,.open{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 16px;font-weight:600}
+.open{display:inline-block;text-decoration:none}
+.main,button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:20px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+#pinned .card{border:2px solid var(--accent)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--code);border-radius:8px;padding:12px;margin:8px 0 12px;max-height:220px;overflow:auto;font:.9rem/1.5 Figtree,system-ui,sans-serif}
+summary{cursor:pointer;font-weight:700;padding:8px 0}
+.none{color:var(--soft)}
+.owner{display:none;margin:10px 8px 0 0}
+.editing .owner{display:inline-block}
+.creator{display:none;margin-bottom:20px}
+.editing .creator{display:block}
+.creator>button{margin:14px 8px 0 0}
+#tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding-top:22px}
+#editBtn{display:block;margin:18px auto 0}
+fieldset{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:14px;min-width:0}
+legend{font-weight:700;padding:0 6px}
+.tab[hidden]{display:none}
+#status{font-weight:700;margin:12px 0}
+footer{text-align:center;padding:30px 18px;margin-top:44px;border-top:1px solid var(--line);color:var(--soft)}
+.pic{display:block;max-width:100%;max-height:320px;border-radius:10px;margin:8px 0}
+.pic[hidden]{display:none}
+.thumb{display:block;position:relative;aspect-ratio:16/9;background:#000 center/cover;border-radius:10px;margin-bottom:12px}
+.thumb::after{content:"▶";position:absolute;inset:0;margin:auto;width:64px;height:46px;line-height:46px;text-align:center;background:#d60000;color:#fff;border-radius:12px;font-size:1.3rem}
+#toast{position:fixed;left:16px;right:16px;bottom:16px;text-align:center;background:var(--accent);color:var(--on);font-weight:700;border-radius:8px;padding:10px}
+#toast:empty{display:none}
+/* Studio theme: cinema look, same layout */
+[data-theme=studio]{--bg:#08090c;--card:#12151c;--ink:#f3f1ea;--soft:#a8adba;--line:#272c38;--accent:#ffc247;--on:#150f00;--hero:#10131b;--code:#0b0d12;color-scheme:dark}
+[data-theme=studio] header{background:radial-gradient(ellipse 70% 80% at 50% 0,#3a3f55,var(--hero) 75%)}
+[data-theme=studio] h1{font-size:clamp(2.5rem,10vw,5rem);line-height:1.05}
+[data-theme=studio] .steps{height:22px;clip-path:none;background:repeating-linear-gradient(90deg,var(--bg) 0 18px,transparent 18px 30px);border-block:5px solid var(--bg)}
+[data-theme=studio] section h2{border-top:1px solid var(--line);padding-top:24px;font-size:2.2rem}
+[data-theme=studio] .card{border-radius:6px}
+[data-theme=studio] .thumb{border-radius:3px;outline:1px solid var(--line)}
+[data-theme=studio] button,[data-theme=studio] .open,[data-theme=studio] .sub{border-radius:40px}
+.frame{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#000}
+dialog{margin:auto;width:min(760px,94vw);max-height:92vh;overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:16px}
+dialog::backdrop{background:#000d}
+.bar{display:flex;gap:8px;justify-content:space-between;margin-bottom:12px}
+#more{display:block;margin:18px auto 0}
+#more[hidden],section[hidden]{display:none}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pair>div{min-width:0}
+.choice{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+#charPart[hidden]{display:none}
+.skillName{display:inline-block;background:var(--accent);color:var(--on);padding:4px 12px;border-radius:6px}
 </style>
 </head>
 <body>
-<header><div class="brand">CoachTemple<span>AI</span></div><div class="tagline">Your library of powerful AI prompts and creative resources</div></header>
-<main>
-<section class="hero">
-<h1>Create more with AI.</h1>
-<p>Discover ready-to-use prompts for AI images, videos, stories, animations and more. Search the library, copy a prompt, and bring your ideas to life.</p>
-<div class="topactions"><button id="adminOpen" class="secondary">Admin Login</button></div>
-</section>
-<section id="loginPanel" class="panel hidden">
-<h2>Admin Login</h2>
-<p class="status">Sign in with the email and password you created in Supabase Authentication.</p>
-<div class="formgrid">
-<div><label for="loginEmail">Email address</label><input id="loginEmail" type="email" autocomplete="username" placeholder="you@example.com"></div>
-<div><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Your password"></div>
-</div>
-<div class="topactions"><button id="loginBtn">Sign in</button><button id="closeLogin" class="secondary">Cancel</button></div>
-<div id="loginStatus" class="status" role="status"></div>
-</section>
-<section id="adminPanel" class="panel hidden">
-<h2>Admin dashboard</h2>
-<p class="status">Add prompts here. Tick Publish to make a prompt visible in the public library.</p>
-<form id="promptForm" class="formgrid">
-<input id="promptId" type="hidden">
-<div><label for="title">Prompt title</label><input id="title" required maxlength="140" placeholder="e.g. Cinematic Nigerian village scene"></div>
-<div><label for="category">Category</label><input id="category" required maxlength="70" placeholder="e.g. AI Video"></div>
-<div class="full"><label for="description">Short description (optional)</label><input id="description" maxlength="300" placeholder="What this prompt helps create"></div>
-<div class="full"><label for="promptText">Full prompt</label><textarea id="promptText" required placeholder="Paste the complete prompt here..."></textarea></div>
-<div class="full"><label><input id="published" type="checkbox" checked style="width:auto;margin-right:8px">Publish this prompt so visitors can see it</label></div>
-<div class="full topactions"><button id="savePrompt" type="submit">Save prompt</button><button id="resetForm" type="button" class="secondary">Clear form</button><button id="logoutBtn" type="button" class="danger">Sign out</button></div>
-</form>
-<div id="adminStatus" class="status" role="status"></div>
-</section>
-<div class="toolbar">
-<input id="search" type="search" placeholder="Search prompts..." aria-label="Search prompts">
-<select id="categoryFilter" aria-label="Filter by category"><option value="">All categories</option></select>
-</div>
-<div id="pageStatus" class="status" role="status">Loading prompts…</div>
-<section id="promptGrid" class="grid" aria-live="polite"></section>
-</main>
-<footer>© <span id="year"></span> CoachTempleAI. Create boldly with AI.</footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-const SUPABASE_URL = "https://vysqtqocyjqrirejwpeo.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_wYLDHUo22Y_x--esU3E7Og_x7RoSKrB";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-let prompts = [];
-const $ = id => document.getElementById(id);
-$("year").textContent = new Date().getFullYear();
+<p id="broken" style="background:#fff3cd;color:#4a3500;padding:14px;text-align:center">The buttons are not working yet. If this message stays, the index.html on GitHub is incomplete or changed. Upload the file again instead of copying and pasting it.</p>
+<script>window.onerror = (m, f, line) => { const p = document.getElementById("broken"); if (p) p.textContent = "Page error on line " + line + ": " + m; };</script>
+<header>
+  <div class="wrap">
+    <div class="brand">CoachTempleAI</div>
+    <h1>Master prompts, characters and AI tools</h1>
+    <a class="sub" href="https://www.youtube.com/@coachtempleai?sub_confirmation=1" target="_blank" rel="noopener">▶ Subscribe on YouTube</a>
+  </div>
+  <div class="steps"></div>
+</header>
 
-function status(el, msg, isError=false){ el.textContent=msg; el.style.color=isError?"#ff9aa4":"#a8b4c7"; }
-function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function refreshCategories(){
- const select=$("categoryFilter"), current=select.value;
- const cats=[...new Set(prompts.map(p=>p.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
- select.innerHTML='<option value="">All categories</option>'+cats.map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
- select.value=cats.includes(current)?current:"";
+<main class="wrap">
+  <div id="themes" role="group" aria-label="Choose a theme"></div>
+  <button class="main" id="editBtn">✎ Add my content</button>
+
+  <div class="creator" style="margin-top:18px;text-align:center">
+    <button class="main" id="download">Download updated site</button>
+    <p id="status" role="status" hidden></p>
+  </div>
+
+  <section id="pinSection"><h2>Pinned tools</h2><div class="grid" id="pinned"></div></section>
+
+  <div id="tabs" role="group" aria-label="Workspaces">
+    <button data-tab="videos">YouTube + prompts</button>
+    <button data-tab="prompts">Master prompts</button>
+    <button data-tab="characters">Character library</button>
+    <button data-tab="movies">AI movies</button>
+    <button data-tab="tools">AI tools</button>
+    <button data-tab="skills">AI skills</button>
+  </div>
+
+  <section class="tab" data-tab="videos"><h2>YouTube videos and their master prompts</h2>
+    <div class="creator card">
+      <label for="yTitle">Video title</label><input id="yTitle">
+      <label for="yLink">YouTube video link</label><input id="yLink" type="url">
+      <label for="yText">Master prompt used in this video</label><textarea id="yText" rows="6"></textarea>
+      <label for="ySheet">Character sheet used (save it in Character library first)</label><select id="ySheet"></select>
+      <button class="main" id="addVideo">Save video</button>
+    </div>
+    <div class="grid" id="videoList"></div>
+    <button id="more">Show more videos</button>
+  </section>
+
+  <section class="tab" data-tab="prompts"><h2>Master prompts</h2>
+    <div class="creator card">
+      <label for="pTitle">Title</label><input id="pTitle">
+      <label for="pText">Master prompt</label><textarea id="pText" rows="6"></textarea>
+      <button class="main" id="addPrompt">Save master prompt</button>
+    </div>
+    <div class="grid" id="promptList"></div>
+  </section>
+
+  <section class="tab" data-tab="characters"><h2>Character library</h2>
+    <div class="creator">
+      <button class="main" id="newProject">+ Create new character project</button>
+    </div>
+    <div class="creator card" id="projectForm" hidden>
+      <label for="cProject">Project name</label><input id="cProject">
+      <div id="slots"></div>
+      <button class="main" id="saveProject">Save project</button>
+      <button id="cancel">Cancel</button>
+      <p id="projectStatus" role="status"></p>
+    </div>
+    <div class="grid" id="charList"></div>
+  </section>
+
+  <section class="tab" data-tab="movies"><h2>AI movies</h2>
+    <div class="creator"><button class="main" id="newMovie">+ Create new AI movie</button></div>
+    <div class="creator card" id="movieForm" hidden>
+      <label for="mTitle">Movie title</label><input id="mTitle">
+      <p><strong>What kind of film is it?</strong></p>
+      <div class="choice" role="group" aria-label="Film type">
+        <button id="kindChar">Character to AI film</button><button id="kindScene">Scene by scene</button>
+      </div>
+      <label for="mThumb">Thumbnail (optional)</label><input id="mThumb" type="file" accept="image/*">
+      <img id="mPreview" class="pic" alt="Thumbnail preview" hidden>
+      <button id="mNoThumb" hidden>Remove thumbnail</button>
+      <div id="charPart"><div id="mChars"></div><button id="mAddChar">+ Add character</button></div>
+      <label for="mMaster">Master prompt</label><textarea id="mMaster" rows="6"></textarea>
+      <div id="mScenes"></div>
+      <button id="mAddScene">+ Add scene</button><br>
+      <button class="main" id="saveMovie">Save movie</button>
+      <button id="mCancel">Cancel</button>
+      <p id="movieStatus" role="status"></p>
+    </div>
+    <div class="grid" id="movieList"></div>
+  </section>
+
+  <section class="tab" data-tab="tools"><h2>AI tools</h2>
+    <div class="creator card">
+      <label for="tName">Tool name</label><input id="tName">
+      <label for="tLink">Tool link</label><input id="tLink" type="url">
+      <label for="tAbout">What you use it for</label><input id="tAbout">
+      <label for="tGroup">Group</label><select id="tGroup"><option>Main tools</option><option>Free tools</option></select>
+      <button class="main" id="addTool">Save tool</button>
+    </div>
+    <div class="grid" id="toolList"></div>
+  </section>
+  <section class="tab" data-tab="skills"><h2>AI skills</h2>
+    <div class="creator card">
+      <label for="kFile">Upload a skill file</label><input id="kFile" type="file">
+    </div>
+    <div class="grid" id="skillList"></div>
+  </section>
+</main>
+
+<dialog id="viewer" aria-label="Film viewer">
+  <div class="bar"><button id="prev">‹ Previous</button><button id="close">Close</button><button id="next">Next ›</button></div>
+  <div id="film"></div>
+</dialog>
+
+<p id="toast" role="status"></p>
+<footer>CoachTempleAI</footer>
+
+<script type="application/json" id="data">{"theme":"studio","prompts":[],"characters":[],"tools":[]}</script>
+<script>
+const PAGE = "<!DOCTYPE html>\n" + document.documentElement.outerHTML; // saved before anything is drawn
+const DATA_TAG = /(<script type="application\/json" id="data">)([\s\S]*?)(<\/script>)/;
+const $ = id => document.getElementById(id);
+const data = JSON.parse($("data").textContent);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const isLink = url => /^https?:\/\//.test(url);
+const value = id => $(id).value.trim();
+const say = text => { $("status").textContent = text; $("toast").textContent = text; clearTimeout(say.timer); say.timer = setTimeout(() => $("toast").textContent = "", 5000); };
+let unsaved = false;
+
+const THEMES = {studio:"Studio", temple:"Temple", christmas:"Christmas", newyear:"New Year", ocean:"Ocean", sunset:"Sunset", forest:"Forest"};
+function setTheme(name) {
+  document.documentElement.dataset.theme = name;
+  for (const b of $("themes").children) b.setAttribute("aria-pressed", b.dataset.name === name);
 }
-function render(){
- const term=$("search").value.trim().toLowerCase(), cat=$("categoryFilter").value;
- const shown=prompts.filter(p=>(!cat||p.category===cat)&&(!term||[p.title,p.category,p.description,p.prompt].some(v=>String(v||"").toLowerCase().includes(term))));
- $("promptGrid").innerHTML=shown.map(p=>`
- <article class="card">
- <span class="pill">${escapeHtml(p.category)}</span>
- <h3>${escapeHtml(p.title)}</h3>
- ${p.description?`<p>${escapeHtml(p.description)}</p>`:""}
- <div class="prompt">${escapeHtml(p.prompt)}</div>
- <div class="actions"><button type="button" data-copy="${escapeHtml(p.id)}">Copy prompt</button>
- ${$("adminPanel").classList.contains("hidden")?"":`<button type="button" class="secondary" data-edit="${escapeHtml(p.id)}">Edit</button><button type="button" class="danger" data-delete="${escapeHtml(p.id)}">Delete</button>`}
- </div></article>`).join("");
- if(!shown.length) $("promptGrid").innerHTML='<div class="panel">No prompts found. Try another search or category.</div>';
+for (const [name, label] of Object.entries(THEMES)) {
+  const b = el("button", {textContent:label});
+  b.dataset.name = name;
+  b.onclick = () => {
+    setTheme(name);
+    if (document.body.classList.contains("editing")) { data.theme = name; unsaved = true; }
+  };
+  $("themes").append(b);
 }
-async function loadPrompts(){
- status($("pageStatus"),"Loading prompts…");
- const {data,error}=await db.from("prompts").select("*").eq("is_published",true).order("created_at",{ascending:false});
- if(error){status($("pageStatus"),"Could not load prompts: "+error.message,true);return;}
- prompts=data||[];
- const {data:userData}=await db.auth.getUser();
- if(userData?.user){
-   const {data:all,error:allErr}=await db.from("prompts").select("*").order("created_at",{ascending:false});
-   if(!allErr) prompts=all||prompts;
- }
- refreshCategories();render();
- status($("pageStatus"),prompts.length?`${prompts.length} prompt${prompts.length===1?"":"s"} available.`:"No published prompts yet. The library is ready for your first prompt.");
+
+function copyButton(text, label) {
+  const b = el("button", {className:"main", textContent:label});
+  b.onclick = async () => {
+    try { await navigator.clipboard.writeText(text); b.textContent = "Copied"; }
+    catch { b.textContent = "Select the text to copy it"; }
+    setTimeout(() => b.textContent = label, 2000);
+  };
+  return b;
 }
-$("search").addEventListener("input",render);
-$("categoryFilter").addEventListener("change",render);
-$("adminOpen").addEventListener("click",async()=>{
- const {data}=await db.auth.getSession();
- if(data.session){$("adminPanel").classList.remove("hidden");$("loginPanel").classList.add("hidden");await loadPrompts();}
- else {$("loginPanel").classList.toggle("hidden");}
-});
-$("closeLogin").addEventListener("click",()=>$("loginPanel").classList.add("hidden"));
-$("loginBtn").addEventListener("click",async()=>{
- const email=$("loginEmail").value.trim(),password=$("loginPassword").value;
- status($("loginStatus"),"Signing in…");
- const {data,error}=await db.auth.signInWithPassword({email,password});
- if(error){status($("loginStatus"),error.message,true);return;}
- if(data.user?.app_metadata?.role!=="admin"){
-   await db.auth.signOut();
-   status($("loginStatus"),"This account is signed in, but it does not have the admin role. Check the App Metadata role in Supabase, then sign in again.",true);return;
- }
- $("loginPanel").classList.add("hidden");$("adminPanel").classList.remove("hidden");
- status($("adminStatus"),"Signed in. You can now manage prompts.");
- await loadPrompts();
-});
-$("logoutBtn").addEventListener("click",async()=>{
- await db.auth.signOut();$("adminPanel").classList.add("hidden");$("promptForm").reset();$("promptId").value="";
- await loadPrompts();status($("pageStatus"),"You have signed out.");
-});
-$("promptForm").addEventListener("submit",async e=>{
- e.preventDefault();
- const id=$("promptId").value;
- const payload={title:$("title").value.trim(),category:$("category").value.trim(),description:$("description").value.trim(),prompt:$("promptText").value.trim(),is_published:$("published").checked,updated_at:new Date().toISOString()};
- const btn=$("savePrompt");btn.disabled=true;status($("adminStatus"),"Saving prompt…");
- let result=id?await db.from("prompts").update(payload).eq("id",id):await db.from("prompts").insert(payload);
- btn.disabled=false;
- if(result.error){status($("adminStatus"),"Could not save: "+result.error.message,true);return;}
- $("promptForm").reset();$("promptId").value="";$("published").checked=true;
- status($("adminStatus"),"Prompt saved successfully.");await loadPrompts();
-});
-$("resetForm").addEventListener("click",()=>{$("promptForm").reset();$("promptId").value="";$("published").checked=true;});
-$("promptGrid").addEventListener("click",async e=>{
- const copyId=e.target.dataset.copy,editId=e.target.dataset.edit,deleteId=e.target.dataset.delete;
- if(copyId){const p=prompts.find(x=>x.id===copyId);if(!p)return;try{await navigator.clipboard.writeText(p.prompt);e.target.textContent="Copied!";setTimeout(()=>e.target.textContent="Copy prompt",1300);}catch{status($("pageStatus"),"Copy not available in this browser. Select and copy the prompt text manually.",true);}}
- if(editId){const p=prompts.find(x=>x.id===editId);if(!p)return;$("promptId").value=p.id;$("title").value=p.title;$("category").value=p.category;$("description").value=p.description||"";$("promptText").value=p.prompt;$("published").checked=!!p.is_published;window.scrollTo({top:$("adminPanel").offsetTop-80,behavior:"smooth"});}
- if(deleteId){const p=prompts.find(x=>x.id===deleteId);if(!p||!confirm(`Delete "${p.title}"? This cannot be undone.`))return;const {error}=await db.from("prompts").delete().eq("id",deleteId);if(error){status($("adminStatus"),"Could not delete: "+error.message,true);return;}status($("adminStatus"),"Prompt deleted.");await loadPrompts();}
-});
-db.auth.onAuthStateChange(async(event,session)=>{
- if(event==="SIGNED_OUT"){$("adminPanel").classList.add("hidden");}
- if(session){const {data}=await db.auth.getUser();if(data.user?.app_metadata?.role==="admin"){$("adminPanel").classList.remove("hidden");}}
-});
-loadPrompts();
-</script>
-</body>
-</html>
+function changed() { unsaved = true; render(); }
+function ownerButton(label, action) {
+  const b = el("button", {className:"owner", textContent:label});
+  b.onclick = action;
+  return b;
+}
+function confirmButton(label, action) {
+  const b = ownerButton(label, () => {
+    if (b.textContent !== label) return action();
+    b.textContent = "Tap again to delete";
+    setTimeout(() => b.textContent = label, 4000);
+  });
+  return b;
+}
+const remove = (list, item) => confirmButton("Remove", () => { list.splice(list.indexOf(item), 1); changed(); });
+const fill = (id, items, empty) => $(id).replaceChildren(...(items.length ? items : [el("p", {className:"none", textContent:empty})]));
+
+function toolCard(t) {
+  const card = el("div", {className:"card"}, el("p", {className:"none", textContent:t.group || "Main tools"}), el("h3", {textContent:t.name}), el("p", {textContent:t.about || ""}));
+  if (isLink(t.link)) card.append(el("a", {className:"open", href:t.link, target:"_blank", rel:"noopener", textContent:"Open " + t.name}), el("br"));
+  if (isLink(t.link)) card.append(shareButton(t.link, "🔗 Copy tool link"));
+  card.append(ownerButton(t.pinned ? "Unpin" : "Pin to top", () => { t.pinned = !t.pinned; changed(); }), remove(data.tools, t));
+  return card;
+}
+
+// A link that opens the site straight at one project
+const pageLink = (kind, name) => location.href.split("#")[0] + "#" + kind + "=" + encodeURIComponent(name);
+function shareButton(link, icon) {
+  const b = el("button", {textContent:icon});
+  b.onclick = async () => {
+    try { await navigator.clipboard.writeText(link); b.textContent = "Link copied"; setTimeout(() => b.textContent = icon, 2000); }
+    catch { prompt("Copy this project link:", link); }
+  };
+  return b;
+}
+function openShared() {
+  const match = location.hash.match(/^#(project|video)=(.*)$/);
+  if (!match) return;
+  const name = decodeURIComponent(match[2]);
+  const tab = match[1] === "project" ? "characters" : data.prompts.some(p => p.title === name && p.link) ? "videos" : "prompts";
+  showTab(tab);
+  if (tab === "videos") { shownVideos = films().length; render(); }
+  const list = $({characters:"charList", videos:"videoList", prompts:"promptList"}[tab]);
+  [...list.children].find(c => c.querySelector("h3")?.textContent === name)?.scrollIntoView();
+}
+window.addEventListener("hashchange", openShared);
+
+const youtubeId = url => (String(url).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/|embed\/))([\w-]{11})/) || [])[1];
+function promptCard(p) {
+  const card = el("article", {className:"card"});
+  const id = youtubeId(p.link);
+  if (id) {
+    const thumb = el("a", {className:"thumb", href:p.link, target:"_blank", rel:"noopener", ariaLabel:"Play " + p.title + " on YouTube"});
+    thumb.style.backgroundImage = `url(https://img.youtube.com/vi/${id}/hqdefault.jpg)`;
+    card.append(thumb);
+  } else if (isLink(p.link)) card.append(el("a", {className:"open", href:p.link, target:"_blank", rel:"noopener", textContent:"▶ Watch video"}));
+  card.append(el("h3", {textContent:p.title}), el("pre", {textContent:p.prompt || "No prompt added yet."}),
+    ...(p.prompt ? [copyButton(p.prompt, "Copy master prompt"), " "] : []),
+    shareButton(pageLink("video", p.title), "🔗 Share"), remove(data.prompts, p));
+  return card;
+}
+
+const projectNames = () => [...new Set(data.characters.map(c => c.project))];
+function sheetOptions(select, chosen) {
+  select.replaceChildren(el("option", {value:"", textContent:"No character sheet"}),
+    ...projectNames().map(n => el("option", {value:n, textContent:n})));
+  select.value = chosen || "";
+}
+// Shows a video's characters under its master prompt
+function addSheet(card, p) {
+  const group = data.characters.filter(c => c.project === p.sheet);
+  if (group.length) card.append(el("details", {}, el("summary", {textContent:"Character sheet: " + p.sheet}),
+    ...group.map(c => el("div", {}, el("h3", {textContent:c.name}),
+      ...(c.image ? [el("img", {className:"pic", src:c.image, alt:c.name})] : []),
+      el("pre", {textContent:c.prompt}), copyButton(c.prompt, "Copy character prompt")))));
+  const pick = el("select", {className:"owner", ariaLabel:"Character sheet for " + p.title});
+  sheetOptions(pick, p.sheet);
+  pick.onchange = () => { p.sheet = pick.value; changed(); };
+  card.append(pick);
+}
+
+let shownVideos = 6, current = 0;
+const films = () => data.prompts.filter(p => p.link);
+const player = (id, title) => el("iframe", {className:"frame", src:"https://www.youtube-nocookie.com/embed/" + id, title, allow:"encrypted-media; picture-in-picture", allowFullscreen:true, referrerPolicy:"strict-origin-when-cross-origin"});
+
+function showFilm(index) {
+  const list = films();
+  current = (index + list.length) % list.length;
+  const p = list[current], id = youtubeId(p.link), box = el("div", {});
+  if (id) box.append(player(id, p.title));
+  box.append(el("h3", {textContent:p.title}),
+    el("a", {className:"open", href:p.link, target:"_blank", rel:"noopener", textContent:"Watch on YouTube"}),
+    el("pre", {textContent:p.prompt}), copyButton(p.prompt, "Copy master prompt"));
+  addSheet(box, p);
+  box.querySelector("select")?.remove();
+  $("film").replaceChildren(box);
+  if (!$("viewer").open) $("viewer").showModal();
+}
+$("prev").onclick = () => showFilm(current - 1);
+$("next").onclick = () => showFilm(current + 1);
+$("close").onclick = () => $("viewer").close();
+$("viewer").onclose = () => $("film").replaceChildren(); // stops the video
+$("more").oncli
